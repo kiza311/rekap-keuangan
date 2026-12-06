@@ -22,7 +22,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
-/** Pengingat harian: satu alarm sekitar jam 8 pagi, tanpa internet. */
+/** Pengingat harian: satu alarm sekitar jam 8 malam, tanpa internet. */
 public class Pengingat extends BroadcastReceiver {
     private static final String KANAL = "tagihan";
     private static final String HARIAN = "com.rakitara.rekap.HARIAN";
@@ -39,9 +39,9 @@ public class Pengingat extends BroadcastReceiver {
         jadwalkan(c);
     }
 
-    /** Jam 8 pagi berikutnya. Kalau hari ini sudah lewat 08.00, jadwalkan besok. */
+    /** Jam 8 malam berikutnya. Kalau hari ini sudah lewat 20.00, jadwalkan besok. */
     static void jadwalkan(Context c) {
-        LocalDateTime kapan = LocalDate.now().atTime(LocalTime.of(8, 0));
+        LocalDateTime kapan = LocalDate.now().atTime(LocalTime.of(20, 0));
         if (!LocalDateTime.now().isBefore(kapan)) {
             kapan = kapan.plusDays(1);
         }
@@ -83,7 +83,7 @@ public class Pengingat extends BroadcastReceiver {
                 tampilkan(c, i + 1, t.getString("n") + " " + kapan, isi);
             }
             if (data.optBoolean("c", false)) {
-                tampilkan(c, 1000, "Sudah catat keuangan kemarin?", "Catat sekarang biar pengeluaranmu nggak ada yang terlewat.");
+                tampilkan(c, 1000, "Sudah catat keuangan hari ini?", "Luangkan semenit buat catat pengeluaran hari ini biar nggak ada yang terlewat.");
             }
         } catch (JSONException | java.time.format.DateTimeParseException e) {
             android.util.Log.w("Pengingat", "Daftar tagihan tidak terbaca", e);
