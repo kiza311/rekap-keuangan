@@ -15,6 +15,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.text.NumberFormat;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -81,6 +82,18 @@ public class Pengingat extends BroadcastReceiver {
                 long kurang = t.getLong("k");
                 String isi = rp(t.getLong("t")) + (kurang > 0 ? ", dana kurang " + rp(kurang) : ", dana sudah siap");
                 tampilkan(c, i + 1, t.getString("n") + " " + kapan, isi);
+            }
+            if (data.optBoolean("m", false) && LocalDate.now().getDayOfWeek() == DayOfWeek.SUNDAY) {
+                JSONObject w = data.optJSONObject("w");
+                String isi = "Rekap pengeluaran minggu ini siap dilihat.";
+                if (w != null && LocalDate.now().toString().equals(w.optString("d"))) {
+                    isi = "Pengeluaran minggu ini " + rp(w.optLong("k"));
+                    if (!w.optString("top").isEmpty()) {
+                        isi += ", terbesar " + w.optString("top") + " " + rp(w.optLong("tn"));
+                    }
+                    isi += ".";
+                }
+                tampilkan(c, 1001, "Rekap mingguan", isi);
             }
             if (data.optBoolean("c", false)) {
                 tampilkan(c, 1000, "Sudah catat keuangan hari ini?", "Luangkan semenit buat catat pengeluaran hari ini biar nggak ada yang terlewat.");
