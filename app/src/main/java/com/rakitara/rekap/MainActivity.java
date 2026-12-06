@@ -16,6 +16,7 @@ import android.os.Environment;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -44,6 +45,9 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "Android");
+        web.setVerticalScrollBarEnabled(false);
+        web.setHorizontalScrollBarEnabled(false);
+        web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
         Pengingat.jadwalkan(this);
@@ -122,6 +126,13 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Getaran halus saat transaksi tersimpan, mengikuti pengaturan getar HP. */
+        @JavascriptInterface
+        public void getar() {
+            runOnUiThread(() -> web.performHapticFeedback(Build.VERSION.SDK_INT >= 30
+                    ? HapticFeedbackConstants.CONFIRM : HapticFeedbackConstants.CONTEXT_CLICK));
+        }
+
         /** Sembunyikan isi aplikasi dari daftar aplikasi terakhir dan tangkapan layar saat PIN aktif. */
         @JavascriptInterface
         public void aman(boolean aktif) {

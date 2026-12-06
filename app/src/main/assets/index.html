@@ -490,6 +490,31 @@
     .ob .money { margin-top: 4px; }
     .ob label { margin-top: 0; }
     .sheet-box .two { margin-top: 14px; }
+
+    /* =========================================
+       14. SENTUHAN HALUS
+       ========================================= */
+    @keyframes tabMasuk { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    #view.masuk { animation: tabMasuk .22s ease-out; }
+    .pri, .wide, .act button, .chips button, .kats button, .iconbtn, .seg button { transition: transform .12s ease, background-color .15s ease; }
+    .pri:active, .wide:active, .act button:active, .chips button:active, .kats button:active, .iconbtn:active { transform: scale(.97); }
+    .selebrasi { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; pointer-events: none; opacity: 0; }
+    .selebrasi.show { animation: selMuncul 1.9s ease both; }
+    @keyframes selMuncul { 0% { opacity: 0; } 12%, 78% { opacity: 1; } 100% { opacity: 0; } }
+    .sel-box { display: grid; justify-items: center; gap: 14px; padding: 26px 32px; max-width: 300px; text-align: center; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 18px 50px rgb(8 12 24 / .28); }
+    .sel-box p { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.4; }
+    .sel-box svg { width: 64px; height: 64px; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+    .sel-box circle { stroke: var(--good); stroke-dasharray: 145; stroke-dashoffset: 145; }
+    .sel-box path { stroke: var(--good); stroke-dasharray: 40; stroke-dashoffset: 40; }
+    .selebrasi.show circle { animation: garis .5s .05s ease-out forwards; }
+    .selebrasi.show path { animation: garis .35s .4s ease-out forwards; }
+    @keyframes garis { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) { #view.masuk, .selebrasi.show circle, .selebrasi.show path { animation: none; } .sel-box circle, .sel-box path { stroke-dashoffset: 0; } }
+    .hero .info { display: inline-grid; place-items: center; width: 18px; height: 18px; min-height: 0; margin-left: 6px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .22); color: #fff; font-size: 11px; font-weight: 700; vertical-align: 1px; box-shadow: none; }
+    .hero .trio b.peringatan { color: #ffb4b8; }
+    .kats button { position: relative; }
+    .kats button.saran { border-color: color-mix(in srgb, var(--acc) 55%, var(--line)); }
+    .kats button.saran::after { content: 'Saran'; position: absolute; top: -8px; right: 6px; padding: 1px 7px; border-radius: 99px; background: var(--acc); color: var(--on); font-size: 9px; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -584,6 +609,8 @@
     </div>
   </div>
 
+  <div id="selebrasi" class="selebrasi" role="status"></div>
+
   <nav id="nav"></nav>
 
   <!-- =========================================
@@ -663,7 +690,7 @@
     const kurangSaldo = (w, n) => n <= bebasDi(w) ? '' : daruratDi(w) && n <= saldo(w) ? rp(daruratDi(w)) + ' di ' + w + ' disimpan untuk dana darurat. Tarik dulu kalau memang perlu.' : 'Saldo dompet ' + w + ' nggak cukup.';
     const isOut = x => x.g !== 'masuk' && x.g !== 'pindah';
     
-    const push = x => S.tx.push({ id: S.next++, ...x });
+    const push = x => S.tx.push({ id: S.next++, j: new Date().getHours(), ...x });
     const stash = (p, n) => { p.saved += n; S.setor.push({ p: p.id, d: today(), n }); };
     
     const dueFor = (ym, tg) => ym + '-' + String(Math.min(tg, new Date(+ym.slice(0, 4), +ym.slice(5), 0).getDate())).padStart(2, '0');
@@ -671,7 +698,7 @@
     function jalankanUlang() {
       S.ulang.forEach(r => {
         for (let i = 0; r.aktif && r.due <= today() && i < 12; i++) {
-          push({ d: r.due, c: r.c, n: r.n, g: r.g, w: WAL.includes(r.w) ? r.w : WAL[0], note: 'Otomatis' });
+          push({ d: r.due, c: r.c, n: r.n, g: r.g, w: WAL.includes(r.w) ? r.w : WAL[0], note: 'Otomatis', j: -1 });
           r.due = dueFor(addMonths(r.due.slice(0, 7) + '-01', 1).slice(0, 7), r.tgl);
         }
         if (!r.aktif && r.due <= today()) r.due = dueFor(today().slice(0, 7), r.tgl) < today() ? dueFor(addMonths(today().slice(0, 7) + '-01', 1).slice(0, 7), r.tgl) : dueFor(today().slice(0, 7), r.tgl);
@@ -733,6 +760,46 @@
     }
 
     const singkat = n => { const a = Math.abs(n), f = v => v.toLocaleString('id-ID', { maximumFractionDigits: 1 }); return (n < 0 ? '-' : '+') + (a >= 1e6 ? f(a / 1e6) + 'jt' : a >= 1e3 ? f(a / 1e3) + 'rb' : f(a)); };
+    function amanHariIni() {
+      const d = new Date(), ym = today().slice(0, 7), hariBulan = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(), hariKe = d.getDate(), sisaHari = hariBulan - hariKe + 1;
+      const bebas = x => x.g === 'bebas' || x.g === 'operasional', akhir = ym + '-' + String(hariBulan).padStart(2, '0');
+      const hariIni = sum(S.tx.filter(x => bebas(x) && x.d === today())), bulan = sum(S.tx.filter(x => bebas(x) && x.d.startsWith(ym)));
+      const tagihan = S.tagihan.filter(t => !t.lunas && t.due <= akhir).reduce((n, t) => n + Math.max(0, t.target - t.saved), 0);
+      const rutin = S.ulang.filter(r => r.aktif && r.g === 'bebas' && r.due >= today() && r.due <= akhir).reduce((n, r) => n + r.n, 0);
+      const pool = danaBersih() - tagihan - rutin + hariIni;
+      let perHari = pool / sisaHari, mode = 'saldo';
+      if (S.limit > 0) { const l = (S.limit - (bulan - hariIni)) / sisaHari; if (l < perHari) { perHari = l; mode = 'batas'; } }
+      const prakiraan = hariKe >= 3 && bulan > 0 ? Math.round(Math.max(bulan, bulan / hariKe * hariBulan)) : null;
+      return { sisa: Math.floor(perHari - hariIni), perHari: Math.floor(perHari), pool, tagihan, rutin, sisaHari, hariIni, mode, bulan, prakiraan, hariKe, hariBulan };
+    }
+    function bukaInfo(judul, isi) { $('filter-judul').textContent = judul; $('filter-isi').innerHTML = isi; $('filter').classList.add('show'); }
+    function infoAman() {
+      const a = amanHariIni();
+      bukaInfo('Cara menghitung', `<p class="mut">Jatah dihitung ulang tiap hari dari uang yang benar-benar bebas.</p>
+        ${row('Dana bebas sekarang', rp(danaBersih()))}${row('Tagihan bulan ini yang belum terkumpul', '-' + rp(a.tagihan))}${row('Pengeluaran berulang yang akan dicatat', '-' + rp(a.rutin))}${row('Sudah terpakai hari ini', '+' + rp(a.hariIni))}${row('Dibagi sisa hari (termasuk hari ini)', a.sisaHari + ' hari')}${row('Jatah per hari' + (a.mode === 'batas' ? ' (dibatasi batas bulanan)' : ''), rp(a.perHari))}${row('Sisa jatah hari ini', rp(a.sisa), a.sisa < 0 ? 'bad' : 'good')}
+        <p class="mut" style="margin-top:14px">Prakiraan akhir bulan adalah rata-rata pengeluaran per hari dikali jumlah hari bulan ini. Mulai tampil setelah hari ke-3.</p>`);
+    }
+    // Saran kategori: nominal yang sama, jam yang sama, dan seringnya dipakai.
+    function sarankanKat(jenis, nominal) {
+      const g = jenis === 'masuk' ? 'masuk' : 'bebas', daftar = KAT[jenis].filter(k => k !== 'Lainnya'), bucket = j => j < 0 ? -1 : j < 11 ? 0 : j < 15 ? 1 : j < 19 ? 2 : 3, kini = bucket(new Date().getHours()), batas = addDays(today(), -90), skor = {};
+      S.tx.filter(x => x.g === g && x.d >= batas && daftar.includes(x.c)).forEach(x => { let v = 0.2; if (nominal && x.n === nominal) v += 3; if (x.j >= 0 && bucket(x.j) === kini) v += 1; skor[x.c] = (skor[x.c] || 0) + v; });
+      const top = Object.entries(skor).sort((a, b) => b[1] - a[1])[0];
+      return top && top[1] >= 1 ? top[0] : null;
+    }
+    function ringkasanBulanLalu() {
+      const k = bulanKey(-1); if (S.ringkasDilihat === k || new Date().getDate() > 7) return '';
+      const t = S.tx.filter(x => x.d.startsWith(k)), a = S.arsip[k] || { masuk: 0, keluar: 0 }, m = sum(t.filter(x => x.g === 'masuk')) + a.masuk, o = sum(t.filter(isOut)) + a.keluar;
+      if (!m && !o) return '';
+      const per = Object.entries(t.filter(isOut).reduce((r, x) => (r[x.c] = (r[x.c] || 0) + x.n, r), {})).sort((x, y) => y[1] - x[1])[0];
+      const ang = Object.entries(S.anggaran), lolos = ang.filter(([c, b]) => sum(t.filter(x => isOut(x) && x.c === c)) <= b).length;
+      return card('', `<div class="head"><h2>Ringkasan ${bln(k)}</h2><button class="link" data-a="tutupRingkas">Tutup</button></div>${row('Pemasukan', rp(m))}${row('Pengeluaran', rp(o))}${row('Selisih', rp(m - o), m < o ? 'bad' : 'good')}${per ? row('Pengeluaran terbesar', esc(per[0]) + ' ' + rp(per[1])) : ''}${ang.length ? row('Anggaran yang terpenuhi', lolos + ' dari ' + ang.length) : ''}`);
+    }
+    function selebrasi(teks) {
+      const o = $('selebrasi'); o.innerHTML = `<div class="sel-box"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 14-16"/></svg><p>${esc(teks)}</p></div>`;
+      o.classList.remove('show'); void o.offsetWidth; o.classList.add('show'); getar();
+      clearTimeout(selebrasi.t); selebrasi.t = setTimeout(() => o.classList.remove('show'), 1900);
+    }
+    const getar = () => { try { if (window.Android && window.Android.getar) window.Android.getar(); } catch (e) {} };
     function getHomeChart() {
       const data = Array.from({ length: 7 }, (_, i) => {
         const d = addDays(today(), -6 + i), t = S.tx.filter(x => x.d === d);
@@ -1074,7 +1141,7 @@
       const kurang = WAL.find((v, i) => bebasDi(v) < 0 && bebasDi(v) < sebelum[i]);
       if (kurang) { Object.assign(x, lama); return gagal('Perubahan ini bikin saldo bebas ' + kurang + ' minus.'); }
       geserBayar(x, n - lama.n);
-      tutupUbah(); say('Transaksi diperbarui.'); draw();
+      tutupUbah(); getar(); say('Transaksi diperbarui.'); draw();
     }
     function hapusTx() {
       const x = S.tx.find(x => x.id === ubahId), cadang = JSON.stringify(S);
@@ -1136,7 +1203,7 @@
         return `<section class="ob">${top}<div class="ob-body"><h1>Batas pengeluaran per bulan</h1><p>Kamu akan diingatkan kalau pengeluaran mendekati batas ini. Boleh dikosongkan dan diubah kapan saja.</p><label for="ol">Batas bulanan</label><div class="money"><span>Rp</span>${amt('ol', '0', 'amt', obLimit || '')}</div><div class="chips" style="margin-top:14px">${[1000000, 2000000, 3000000, 5000000].map(n => `<button data-a="obChip" data-n="${n}">${rp(n)}</button>`).join('')}</div></div><div class="ob-actions"><button class="pri wide" data-a="obNext">Selesai</button><button class="link" data-a="obSkip">Lewati</button></div></section>`;
       },
       Beranda() {
-        const s = saran(), keluar = sum(S.tx.filter(x => isOut(x) && x.d.startsWith(today().slice(0, 7))));
+        const am = amanHariIni(), s = saran(), keluar = sum(S.tx.filter(x => isOut(x) && x.d.startsWith(today().slice(0, 7))));
         const last = [...S.tx].sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id).slice(0, 4);
         const kunci = addMonths(today().slice(0, 7) + '-01', -1).slice(0, 7), lalu = sum(S.tx.filter(x => isOut(x) && x.d.startsWith(kunci))) + (S.arsip[kunci] ? S.arsip[kunci].keluar : 0);
         const banding = S.limit > 0 ? 'Batas bulan ini ' + rp(S.limit) + ', terpakai ' + Math.round(keluar / S.limit * 100) + '%' : lalu > 0 ? (keluar > lalu ? 'Naik ' : 'Turun ') + Math.round(Math.abs(keluar - lalu) / lalu * 100) + '% dari bulan lalu (' + rp(lalu) + ')' : 'Belum ada pembanding bulan lalu';
@@ -1149,14 +1216,15 @@
           <strong>${rp(keluar)}</strong>
           <span class="lbl">${banding}</span>
           <div class="trio">
-            <div><span>Pemasukan bulan ini</span><b>${rp(s.masuk)}</b></div>
-            <div><span>Selisih bulan ini</span><b>${rp(s.masuk - keluar)}</b></div>
+            <div><span>Aman dipakai hari ini<button class="info" data-a="infoAman" aria-label="Cara menghitung">i</button></span><b class="${am.pool <= 0 || am.sisa < 0 ? 'peringatan' : ''}">${am.pool <= 0 ? 'Dana bebas habis' : am.sisa < 0 ? 'Terlewat ' + rp(-am.sisa) : rp(am.sisa)}</b></div>
+            <div><span>Prakiraan akhir bulan</span><b class="${S.limit > 0 && am.prakiraan > S.limit ? 'peringatan' : ''}">${am.prakiraan === null ? 'Butuh 3 hari data' : rp(am.prakiraan)}</b></div>
           </div>
         </section>
         <div class="act">
           ${[['keluar', 'Catat', 'Pengeluaran'], ['masuk', 'Lain masuk', 'Pemasukan'], ['pindah', 'Pindah', 'Transfer']].map(([k, i, l]) => `<button data-a="new" data-k="${k}"><span class="dotic ${k}">${icon(i)}</span>${l}</button>`).join('')}
         </div>
-        ${card('', `<div class="head"><h2>Arus kas</h2><button class="link" data-a="tab" data-t="Bulan">Laporan bulan</button></div>${getHomeChart()}`)}
+        ${ringkasanBulanLalu()}
+        ${card('', `<div class="head"><h2>Arus kas</h2><button class="link" data-a="tab" data-t="Bulan">Laporan bulan</button></div><p class="mut" style="margin:0 0 12px">Pemasukan bulan ini ${rp(s.masuk)}</p>${getHomeChart()}`)}
         ${(() => { const hr = dt(today()).getDay(); return hr === 0 ? kartuMinggu(rekapMinggu(0), 'Rekap minggu ini') : hr === 1 ? kartuMinggu(rekapMinggu(-1), 'Rekap minggu lalu') : ''; })()}
         ${(() => { const c = hariCadang(); return S.tx.length > 3 && (c === null || c >= 14) ? `<div class="insight-box"><div class="ic-wrap warn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg></div><p>${c === null ? 'Datamu belum pernah dicadangkan.' : 'Terakhir dicadangkan ' + c + ' hari lalu.'} <button class="link" data-a="atur" data-s="cadangan">Cadangkan</button></p></div>` : ''; })()}
         ${getInsight()}
@@ -1177,9 +1245,10 @@
       Catat() {
         const seg = `<div class="seg">${[['keluar', 'Pengeluaran'], ['masuk', 'Pemasukan'], ['pindah', 'Transfer']].map(([k, l]) => `<button data-a="kind" data-k="${k}" class="${k === kind ? 'sel' : ''}">${l}</button>`).join('')}</div>`;
         if (kind === 'pindah' && WAL.length < 2) return seg + card('Butuh dua dompet', `<p class="mut">Tambah satu dompet lagi untuk memindahkan saldo.</p><input id="n" hidden><button class="pri wide" data-a="tab" data-t="Dompet">Tambah dompet</button>`);
+        const saranK = kind === 'pindah' ? null : sarankanKat(kind, 0);
         const tpl = kind === 'pindah' ? [] : S.templat.filter(t => t.g === (kind === 'masuk' ? 'masuk' : 'bebas'));
         return seg + (tpl.length ? `<div class="cap">Template cepat</div><div class="chips" aria-label="Template cepat">${tpl.map(t => `<button data-a="tpl" data-p="${t.id}">${esc(t.c)} ${rp(t.n)}</button>`).join('')}</div>` : '') + card('', `<label for="n">Jumlah</label><div class="money"><span>Rp</span>${amt('n', '0', 'amt')}</div>
-        ${kind === 'pindah' ? `<label for="w">Dari</label><select id="w">${opts(WAL[0])}</select><label for="to">Ke</label><select id="to">${opts(WAL[1])}</select>` : `<label>${kind === 'masuk' ? 'Dari mana' : 'Untuk apa'}</label><div class="kats">${KAT[kind].map(k => `<button type="button" data-a="kat" data-k="${k}" class="${k === kat ? 'sel' : ''}"><span class="dotic ${kind}">${icon(k)}</span>${k}</button>`).join('')}</div><div id="ket-wrap" ${kat === 'Lainnya' ? '' : 'hidden'}><label for="ket">Tulis sendiri</label><input id="ket" maxlength="40" autocomplete="off" placeholder="${kind === 'masuk' ? 'Contoh: jual barang bekas' : 'Contoh: servis motor'}"></div><label for="w">Dompet</label><select id="w">${opts(WAL[0])}</select>`}
+        ${kind === 'pindah' ? `<label for="w">Dari</label><select id="w">${opts(WAL[0])}</select><label for="to">Ke</label><select id="to">${opts(WAL[1])}</select>` : `<label>${kind === 'masuk' ? 'Dari mana' : 'Untuk apa'}</label><div class="kats">${KAT[kind].map(k => `<button type="button" data-a="kat" data-k="${k}" class="${k === kat ? 'sel' : k === saranK ? 'saran' : ''}"><span class="dotic ${kind}">${icon(k)}</span>${k}</button>`).join('')}</div><div id="ket-wrap" ${kat === 'Lainnya' ? '' : 'hidden'}><label for="ket">Tulis sendiri</label><input id="ket" maxlength="40" autocomplete="off" placeholder="${kind === 'masuk' ? 'Contoh: jual barang bekas' : 'Contoh: servis motor'}"></div><label for="w">Dompet</label><select id="w">${opts(WAL[0])}</select>`}
         <label for="d">Tanggal</label><input id="d" type="date" value="${today()}" max="${today()}" min="${addMonths(today().slice(0, 7) + '-01', -2)}">
         <label for="note">Catatan</label><input id="note" placeholder="Opsional">
         ${kind === 'pindah' ? '' : '<div class="opsi-grup"><label class="switch"><span>Ulangi tiap bulan<small>Dicatat otomatis di tanggal yang sama</small></span><input type="checkbox" id="ulang"><i class="sw"></i></label><label class="switch"><span>Simpan sebagai template<small>Jadi tombol cepat di atas halaman ini</small></span><input type="checkbox" id="tpl"><i class="sw"></i></label></div>'}
@@ -1303,6 +1372,7 @@
     // =========================================
     // 9. FUNGSI RENDER UTAMA
     // =========================================
+    let tabTampil = '', subTampil = '';
     function draw() {
       WAL = S.wal;
       jalankanUlang();
@@ -1310,6 +1380,8 @@
       if (S.siap) save();
       const t = S.siap ? tab : 'Mulai', home = t === 'Beranda';
       $('view').innerHTML = V[t]();
+      if (t !== tabTampil || aturSub !== subTampil) { $('view').classList.remove('masuk'); void $('view').offsetWidth; $('view').classList.add('masuk'); }
+      tabTampil = t; subTampil = aturSub;
       $('title').textContent = !S.siap ? 'Selamat datang' : home ? salam() + (S.nama ? ', ' + S.nama : '') : t === 'Bulan' ? 'Laporan bulan' : t === 'Atur' ? (aturSub ? ({ profil: 'Profil', tampilan: 'Tampilan', pin: 'Kunci PIN', anggaran: 'Anggaran', batas: 'Batas bulanan', darurat: 'Dana darurat', templat: 'Template cepat', cek: 'Cocokkan saldo', notif: 'Notifikasi', cadangan: 'Cadangan dan ekspor', hapus: 'Hapus data' })[aturSub] : 'Pengaturan') : t;
       $('date').textContent = !S.siap ? '' : home ? pesan() : tgl(today());
       $('nav').innerHTML = ['Beranda', 'Riwayat', 'Catat', 'Rencana', 'Dompet'].map(k => `<button data-a="tab" data-t="${k}" class="${k === tab ? 'sel' : ''} ${k === 'Catat' ? 'fab' : ''}">${icon(k)}<span>${k}</span></button>`).join('');
@@ -1362,6 +1434,7 @@
         e.target.value = d ? ribu(d) : '';
       }
       if (['pt', 'pd', 'pr'].includes(e.target.id)) preview();
+      if (e.target.id === 'n' && kind !== 'pindah') { const s = sarankanKat(kind, angka('n')); document.querySelectorAll('.kats button').forEach(b => b.classList.toggle('saran', b.dataset.k === s && b.dataset.k !== kat)); }
       if (e.target.id.startsWith('sim-')) {
         const p = S.pos.find(x => 'sim-' + x.id === e.target.id), per = angka(e.target.id), o = $('simout-' + (p ? p.id : ''));
         if (p && o) { const t = tanggalCapai(p, per); o.textContent = !t ? 'Isi nominalnya untuk melihat perkiraan tanggal tercapai.' : 'Tercapai sekitar ' + tglth(t) + (t <= p.due ? ', sebelum tenggat.' : ', setelah tenggat ' + tglth(p.due) + '.'); }
@@ -1385,6 +1458,8 @@
       if (a !== 'empty') sure = false;
 
       if (a === 'edit') return bukaUbah(+b.dataset.i);
+      if (a === 'infoAman') return infoAman();
+      if (a === 'tutupRingkas') { S.ringkasDilihat = bulanKey(-1); return draw(); }
       if (a === 'bukaFilter') return bukaFilter();
       if (a === 'tutupFilter' || a === 'terapkanFilter') { $('filter').classList.remove('show'); return draw(); }
       if (a === 'lepasF') { ({ kat: () => { fKat = ''; }, wal: () => { fWal = ''; }, tgl: () => { fDari = fSampai = ''; } })[b.dataset.k](); return draw(); }
@@ -1436,7 +1511,7 @@
         if (t.g === 'bebas' && kurangSaldo(w, t.n)) return say(kurangSaldo(w, t.n));
         const cadang = JSON.stringify(S);
         push({ d: today(), c: t.c, n: t.n, g: t.g, w, note: t.note || '' });
-        draw();
+        draw(); getar();
         return say('Tersimpan: ' + t.c + ' ' + rp(t.n) + (t.g === 'bebas' ? pesanAnggaran(t.c) : ''), () => { S = JSON.parse(cadang); WAL = S.wal; say('Dibatalkan.'); draw(); });
       }
       else if (a === 'hapusTpl') { S.templat = S.templat.filter(x => x.id !== b.dataset.p); say('Template dihapus.'); }
@@ -1463,7 +1538,7 @@
       else if (a === 'lepasFilter') { fDari = fSampai = fKat = fWal = ''; $('filter').classList.remove('show'); }
       else if (a === 'notif') { S.notif = S.notif === false; say(S.notif ? 'Pengingat dinyalakan.' : 'Pengingat dimatikan.'); }
       else if (a === 'new') { kind = b.dataset.k; kat = null; tab = 'Catat'; scrollTo(0, 0); }
-      else if (a === 'kat') { kat = b.dataset.k; document.querySelectorAll('.kats button').forEach(x => x.classList.toggle('sel', x === b)); $('ket-wrap').hidden = kat !== 'Lainnya'; if (kat === 'Lainnya') $('ket').focus(); return; }
+      else if (a === 'kat') { kat = b.dataset.k; document.querySelectorAll('.kats button').forEach(x => { x.classList.toggle('sel', x === b); if (x === b) x.classList.remove('saran'); }); getar(); $('ket-wrap').hidden = kat !== 'Lainnya'; if (kat === 'Lainnya') $('ket').focus(); return; }
       else if (a === 'kind') { const keep = $('n') ? $('n').value : ''; kind = b.dataset.k; kat = null; draw(); if ($('n')) $('n').value = keep; return; }
       
       // Dompet
@@ -1530,7 +1605,7 @@
           kat = null; 
         }
         const s = saran(); say(kind === 'keluar' && s.w.length ? 'Tersimpan. Awas: ' + s.w[0][1] + '.' + pesanAnggaran(cekAng) : 'Tersimpan: ' + rp(n) + pesanAnggaran(cekAng));
-        tab = 'Beranda';
+        getar(); tab = 'Beranda';
       }
       
       // Dana Darurat
@@ -1567,7 +1642,7 @@
         if (a === 'in' && n > danaBersih()) return say('Saldo tidak cukup!'); 
         if (a === 'out' && n > p.saved) return say('Melebihi isi pos.'); 
         
-        stash(p, a === 'in' ? n : -n); 
+        const sebelum = p.saved; stash(p, a === 'in' ? n : -n); if (a === 'in' && sebelum < p.target && p.saved >= p.target) selebrasi('Goal tercapai: ' + p.nama); 
         say(a === 'in' ? 'Disetor: ' + rp(n) : 'Diambil: ' + rp(n)); 
       }
       else if (a === 'bayar') {
@@ -1600,7 +1675,7 @@
         if (a === 'inT' && n > danaBersih()) return say('Saldo tidak cukup!'); 
         if (a === 'outT' && n > pT.saved) return say('Melebihi isi pos.'); 
         
-        stash(pT, a === 'inT' ? n : -n); 
+        const sebelumT = pT.saved; stash(pT, a === 'inT' ? n : -n); if (a === 'inT' && sebelumT < pT.target && pT.saved >= pT.target) selebrasi('Dana siap: ' + pT.nama); 
         say(a === 'inT' ? 'Disetor: ' + rp(n) : 'Diambil: ' + rp(n)); 
       }
       else if (a === 'bayarT') {
@@ -1609,7 +1684,7 @@
         const dari = Math.min(n, pT.saved);
         if (dari) { push({ d: today(), c: pT.nama, n: dari, g: 'pos', w, p: pT.id, tempo: pT.due }); pT.saved -= dari; }
         if (n > dari) push({ d: today(), c: pT.nama, n: n - dari, g: 'operasional', w, note: 'di luar tabungan', b: pT.id, tempo: pT.due });
-        pT.dibayar = (pT.dibayar || 0) + n; pT.lunas = !pT.ulang && pT.dibayar >= pT.target;
+        pT.dibayar = (pT.dibayar || 0) + n; pT.lunas = !pT.ulang && pT.dibayar >= pT.target; if (pT.lunas) selebrasi('Lunas: ' + pT.nama); else getar();
         if (pT.ulang) pT.due = addMonths(today(), pT.ulang); say('Dibayar ' + rp(n) + (pT.ulang ? '. Berikutnya ' + tgl(pT.due) : ''));
       }
       else if (a === 'ubahT') { n = num('t-' + pT.id); const nm = $('nama-' + pT.id).value.trim(); if (!nm) return say('Nama belum diisi.'); if (!n || !$('d-' + pT.id).value) return say('Isi target dan jadwal.'); if ($('d-' + pT.id).value !== pT.due || n !== pT.target) { pT.lunas = false; pT.dibayar = 0; } pT.nama = nm; pT.target = n; pT.due = $('d-' + pT.id).value; pT.w = $('w-' + pT.id).value; say('Tagihan diubah.'); }
@@ -1657,7 +1732,7 @@
     // =========================================
     function sah(d) {
       const tg = s => /^\d{4}-\d\d-\d\d$/.test(s), n = v => Number.isFinite(v), id = s => /^[\w-]+$/.test(s);
-      return !!d && Array.isArray(d.wal) && d.wal.length > 0 && d.wal.every(w => typeof w === 'string' && w !== '__proto__' && n(d.awal?.[w])) && Array.isArray(d.tx) && d.tx.every(x => n(x.id) && n(x.n) && tg(x.d) && typeof x.c === 'string') && Array.isArray(d.pos) && d.pos.every(p => id(p.id) && typeof p.nama === 'string' && n(p.target) && p.target > 0 && n(p.saved) && n(p.ulang) && tg(p.due)) && (d.tagihan === undefined || (Array.isArray(d.tagihan) && d.tagihan.every(p => id(p.id) && typeof p.nama === 'string' && n(p.target) && p.target > 0 && n(p.saved) && n(p.ulang) && tg(p.due)))) && d.tx.every(x => (x.tempo === undefined || tg(x.tempo))) && (d.ulang === undefined || (Array.isArray(d.ulang) && d.ulang.every(r => id(r.id) && typeof r.c === 'string' && (r.g === 'masuk' || r.g === 'bebas') && n(r.n) && r.n > 0 && typeof r.w === 'string' && Number.isInteger(r.tgl) && r.tgl >= 1 && r.tgl <= 31 && tg(r.due)))) && (d.anggaran === undefined || (!!d.anggaran && typeof d.anggaran === 'object' && Object.values(d.anggaran).every(v => n(v) && v >= 0))) && (d.pin === undefined || (!!d.pin && /^[0-9a-f]{64}$/.test(d.pin.h) && /^[0-9a-f]{16}$/.test(d.pin.s) && Number.isInteger(d.pin.n) && d.pin.n >= 4 && d.pin.n <= 6)) && (d.cadang === undefined || tg(d.cadang)) && (d.templat === undefined || (Array.isArray(d.templat) && d.templat.every(t => id(t.id) && typeof t.c === 'string' && (t.g === 'masuk' || t.g === 'bebas') && n(t.n) && t.n > 0 && typeof t.w === 'string'))) && Array.isArray(d.setor) && typeof d.arsip === 'object' && Object.entries(d.arsip).every(([k, v]) => /^\d{4}-\d\d$/.test(k) && n(v.masuk) && n(v.keluar)) && n(d.next) && (d.daruratW === undefined || Object.values(d.daruratW).every(v => n(v) && v >= 0));
+      return !!d && Array.isArray(d.wal) && d.wal.length > 0 && d.wal.every(w => typeof w === 'string' && w !== '__proto__' && n(d.awal?.[w])) && Array.isArray(d.tx) && d.tx.every(x => n(x.id) && n(x.n) && tg(x.d) && typeof x.c === 'string') && Array.isArray(d.pos) && d.pos.every(p => id(p.id) && typeof p.nama === 'string' && n(p.target) && p.target > 0 && n(p.saved) && n(p.ulang) && tg(p.due)) && (d.tagihan === undefined || (Array.isArray(d.tagihan) && d.tagihan.every(p => id(p.id) && typeof p.nama === 'string' && n(p.target) && p.target > 0 && n(p.saved) && n(p.ulang) && tg(p.due)))) && d.tx.every(x => (x.tempo === undefined || tg(x.tempo))) && (d.ulang === undefined || (Array.isArray(d.ulang) && d.ulang.every(r => id(r.id) && typeof r.c === 'string' && (r.g === 'masuk' || r.g === 'bebas') && n(r.n) && r.n > 0 && typeof r.w === 'string' && Number.isInteger(r.tgl) && r.tgl >= 1 && r.tgl <= 31 && tg(r.due)))) && (d.anggaran === undefined || (!!d.anggaran && typeof d.anggaran === 'object' && Object.values(d.anggaran).every(v => n(v) && v >= 0))) && (d.pin === undefined || (!!d.pin && /^[0-9a-f]{64}$/.test(d.pin.h) && /^[0-9a-f]{16}$/.test(d.pin.s) && Number.isInteger(d.pin.n) && d.pin.n >= 4 && d.pin.n <= 6)) && (d.cadang === undefined || tg(d.cadang)) && (d.templat === undefined || (Array.isArray(d.templat) && d.templat.every(t => id(t.id) && typeof t.c === 'string' && (t.g === 'masuk' || t.g === 'bebas') && n(t.n) && t.n > 0 && typeof t.w === 'string'))) && (d.ringkasDilihat === undefined || /^\d{4}-\d\d$/.test(d.ringkasDilihat)) && Array.isArray(d.setor) && typeof d.arsip === 'object' && Object.entries(d.arsip).every(([k, v]) => /^\d{4}-\d\d$/.test(k) && n(v.masuk) && n(v.keluar)) && n(d.next) && (d.daruratW === undefined || Object.values(d.daruratW).every(v => n(v) && v >= 0));
     }
 
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
