@@ -217,8 +217,8 @@
     /* =========================================
        7. NAVBAR BAWAH
        ========================================= */
-    nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line); padding: 6px 4px; z-index: 30; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05); align-items: end; }
-    nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--mut); padding: 4px 0; font-size: 10px; box-shadow: none; border-radius: 0; }
+    nav { position: fixed; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--card); border-top: 1px solid var(--line); padding: 4px 4px env(safe-area-inset-bottom, 0px); z-index: 30; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05); align-items: end; }
+    nav button { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; color: var(--mut); padding: 3px 0 2px; min-height: 48px; justify-content: center; font-size: 10px; box-shadow: none; border-radius: 0; }
     nav button.sel { color: var(--acc); }
     nav .fab { position: relative; }
     nav .fab .ic { position: absolute; top: -24px; width: 48px; height: 48px; padding: 0; border-radius: 50%; background: var(--acc); color: var(--on); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4); border: 3px solid var(--card); transition: transform 0.2s; }
@@ -295,7 +295,7 @@
        ========================================= */
     :root { --good:#07865f; --bad:#d13438; --warn:#a15c00; --hero:#101c3d; --bg:#f5f6f8; --line:#e6e8ee; --shadow:0 1px 2px rgb(16 24 40 / .05); }
     @media all { :root[data-theme="dark"] { --good:#3ecf9b; --bad:#ff7b80; --warn:#f5bd4f; --hero:#17264f; --bg:#0b1020; --card:#141b2e; --line:#252e47; --soft:#1e2842; } }
-    main { padding-bottom: 112px; }
+    main { padding-bottom: 96px; }
     .stack { gap: 14px; }
     .card { border-radius: 18px; padding: 18px; }
     h2 { font-size: 15px; letter-spacing: -.2px; }
@@ -996,6 +996,10 @@
       $('gear').hidden = $('nav').hidden = !S.siap;
       $('gear').className = 'link';
       document.documentElement.dataset.theme = S.tema === 'gelap' ? 'dark' : 'light';
+      if (window.Android && window.Android.warna) {
+        const hex = c => '#' + (c.match(/\d+/g) || [0, 0, 0]).slice(0, 3).map(v => (+v).toString(16).padStart(2, '0')).join('');
+        window.Android.warna(hex(getComputedStyle(document.body).backgroundColor), hex(getComputedStyle($('nav')).backgroundColor), S.tema !== 'gelap');
+      }
       sinkronPengingat();
     }
 

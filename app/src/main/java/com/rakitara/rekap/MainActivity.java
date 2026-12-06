@@ -8,9 +8,11 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -72,6 +74,23 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Samakan warna bilah sistem dengan tema aplikasi supaya menu bawah menyatu. */
+        @JavascriptInterface
+        @SuppressWarnings("deprecation")
+        public void warna(String atas, String bawah, boolean terang) {
+            runOnUiThread(() -> {
+                try {
+                    getWindow().setStatusBarColor(Color.parseColor(atas));
+                    getWindow().setNavigationBarColor(Color.parseColor(bawah));
+                } catch (IllegalArgumentException e) {
+                    return;
+                }
+                View d = getWindow().getDecorView();
+                int ikon = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                d.setSystemUiVisibility(terang ? d.getSystemUiVisibility() | ikon : d.getSystemUiVisibility() & ~ikon);
+            });
+        }
+
         @JavascriptInterface
         public void jadwal(String json) {
             Pengingat.simpan(MainActivity.this, json);
