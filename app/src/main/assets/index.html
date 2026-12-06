@@ -382,6 +382,51 @@
     #pin-msg { min-height: 20px; font-size: 12px; margin: 0 0 8px; }
     .pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; justify-content: center; margin-bottom: 12px; }
     .pad button { width: 72px; height: 72px; min-height: 0; border-radius: 50%; font-size: 24px; font-weight: 600; padding: 0; }
+
+    /* =========================================
+       12. PERAPIAN: jarak lega, tanpa scrollbar
+       ========================================= */
+    html { scroll-behavior: smooth; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; scrollbar-width: none; }
+    * { scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .card > p, .sheet-box p, .kunci-box p { margin: 0 0 14px; line-height: 1.5; }
+    .card > p.mut + label, .card > .row + label { margin-top: 0; }
+    label { margin: 16px 0 6px; }
+    .card > label:first-child, .sheet-box label:first-of-type { margin-top: 0; }
+    input, select { margin-bottom: 4px; }
+    .card > button.wide, .sheet-box > button.wide, #sheet-body > button.wide, details > button.wide { margin-top: 14px; }
+    .card > button.wide + button.wide, #sheet-body > button.wide + button.wide, details > button.wide + button.wide { margin-top: 8px; }
+    .card > .row + button, .card > .row + .two { margin-top: 14px; }
+    .amount { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 2px 0 10px; }
+    .amount span { font-size: 12px; }
+    .bar { margin: 12px 0; }
+    .head.mut { margin: 0 0 12px; }
+    .goal { margin-bottom: 20px !important; }
+    .goal:last-child { margin-bottom: 0 !important; }
+    .goal .head { margin-bottom: 4px !important; }
+    .goal button.pri { margin-top: 12px; }
+    .stats { margin: 14px 0 4px; padding: 12px; }
+    .three, .two { margin-top: 14px; margin-bottom: 4px; }
+    details summary { margin-top: 16px; padding: 4px 0; }
+    details[open] summary { margin-bottom: 14px; padding-bottom: 12px; }
+    .row { padding: 12px 0; }
+    .row .mut { display: inline-block; margin-top: 2px; line-height: 1.4; }
+    .head h2 { margin: 0; }
+    .card { padding: 18px 18px 20px; }
+    .insight-box { padding: 14px 16px; line-height: 1.5; }
+    .insight-box p .link { display: inline; padding: 0 0 0 4px; }
+    .insight-box p button { display: inline-flex; vertical-align: baseline; }
+    .alert { padding: 14px; }
+    .empty-state { padding: 24px 12px; }
+    .empty-state p { line-height: 1.5; }
+    .pill { padding: 3px 10px; }
+    .tx { gap: 14px; }
+    .tx .tname small { margin-top: 2px; }
+    .hero > span + strong { margin-top: 6px; }
+    .hero .trio { margin-top: 18px; padding-top: 14px; }
+    #pin-msg, #sheet-err { min-height: 0; }
+    #sheet-err:not(:empty) { margin: 12px 0 0; }
+    main { padding-bottom: 104px; }
   </style>
 </head>
 <body>
@@ -749,7 +794,7 @@
     const urut = a => [...a].sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id);
     const minTanggal = () => addMonths(today().slice(0, 7) + '-01', -2);
 
-    const KAT = { keluar: ['Makan', 'Transport', 'Jajan', 'Pulsa', 'Kesehatan', 'Hiburan', 'Listrik', 'Cicilan', 'Lainnya'], masuk: ['Gaji', 'Usaha', 'Bonus', 'Lain masuk', 'Lainnya'] };
+    const KAT = { keluar: ['Makan', 'Transport', 'Jajan', 'Pulsa', 'Kesehatan', 'Hiburan', 'Listrik', 'Cicilan', 'Lainnya'], masuk: ['Gaji', 'Usaha', 'Bonus', 'Lainnya'] };
     let kat = null;
     // SHA-256 sendiri, supaya PIN tidak bergantung pada Web Crypto yang tidak selalu ada di file://
     function sha256(str) {
@@ -985,7 +1030,7 @@
         const seg = `<div class="seg">${[['keluar', 'Pengeluaran'], ['masuk', 'Pemasukan'], ['pindah', 'Transfer']].map(([k, l]) => `<button data-a="kind" data-k="${k}" class="${k === kind ? 'sel' : ''}">${l}</button>`).join('')}</div>`;
         if (kind === 'pindah' && WAL.length < 2) return seg + card('Butuh dua dompet', `<p class="mut">Tambah satu dompet lagi untuk memindahkan saldo.</p><input id="n" hidden><button class="pri wide" data-a="tab" data-t="Dompet">Tambah dompet</button>`);
         return seg + card('', `<label for="n">Jumlah</label><div class="money"><span>Rp</span>${amt('n', '0', 'amt')}</div>
-        ${kind === 'pindah' ? `<label for="w">Dari</label><select id="w">${opts(WAL[0])}</select><label for="to">Ke</label><select id="to">${opts(WAL[1])}</select>` : `<label>${kind === 'masuk' ? 'Dari mana' : 'Untuk apa'}</label><div class="kats">${KAT[kind].map(k => `<button type="button" data-a="kat" data-k="${k}" class="${k === kat ? 'sel' : ''}"><span class="dotic ${kind}">${icon(k)}</span>${k === 'Lain masuk' ? 'Lainnya' : k}</button>`).join('')}</div><div id="ket-wrap" ${kat === 'Lainnya' ? '' : 'hidden'}><label for="ket">Tulis sendiri</label><input id="ket" maxlength="40" autocomplete="off" placeholder="${kind === 'masuk' ? 'Contoh: jual barang bekas' : 'Contoh: servis motor'}"></div><label for="w">Dompet</label><select id="w">${opts(WAL[0])}</select>`}
+        ${kind === 'pindah' ? `<label for="w">Dari</label><select id="w">${opts(WAL[0])}</select><label for="to">Ke</label><select id="to">${opts(WAL[1])}</select>` : `<label>${kind === 'masuk' ? 'Dari mana' : 'Untuk apa'}</label><div class="kats">${KAT[kind].map(k => `<button type="button" data-a="kat" data-k="${k}" class="${k === kat ? 'sel' : ''}"><span class="dotic ${kind}">${icon(k)}</span>${k}</button>`).join('')}</div><div id="ket-wrap" ${kat === 'Lainnya' ? '' : 'hidden'}><label for="ket">Tulis sendiri</label><input id="ket" maxlength="40" autocomplete="off" placeholder="${kind === 'masuk' ? 'Contoh: jual barang bekas' : 'Contoh: servis motor'}"></div><label for="w">Dompet</label><select id="w">${opts(WAL[0])}</select>`}
         <label for="d">Tanggal</label><input id="d" type="date" value="${today()}" max="${today()}" min="${addMonths(today().slice(0, 7) + '-01', -2)}">
         <label for="note">Catatan</label><input id="note" placeholder="Opsional">
         ${kind === 'pindah' ? '' : '<label class="cek"><input type="checkbox" id="ulang"> Ulangi tiap bulan di tanggal ini</label>'}
