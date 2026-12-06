@@ -4,19 +4,28 @@ import android.Manifest;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.ClipData;
+import android.content.ContentValues;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.View;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 /** Membungkus assets/index.html. Data disimpan di localStorage milik aplikasi. */
 public class MainActivity extends Activity {
@@ -40,7 +49,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        web.evaluateJavascript("window.depan && window.depan()", null);
         web.evaluateJavascript("window.segarkan && window.segarkan()", null);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        web.evaluateJavascript("window.latar && window.latar()", null);
     }
 
     @Override
@@ -74,6 +90,58 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Sembunyikan isi aplikasi dari daftar aplikasi terakhir dan tangkapan layar saat PIN aktif. */
+        @JavascriptInterface
+        public void aman(boolean aktif) {
+            runOnUiThread(() -> {
+                if (aktif) {
+                    getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                } else {
+                    getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+                }
+            });
+        }
+
+        /** Android 10 ke atas: tulis ke folder Download tanpa izin tambahan. */
+        @JavascriptInterface
+        public boolean simpanFile(String nama, String mime, String isi) {
+            if (Build.VERSION.SDK_INT < 29) {
+                return false;
+            }
+            try {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, nama);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) {
+                    return false;
+                }
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) {
+                        return false;
+                    }
+                    out.write(isi.getBytes(StandardCharsets.UTF_8));
+                }
+                return true;
+            } catch (IOException | RuntimeException e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void bagikan(String judul, String isi) {
+            runOnUiThread(() -> startActivity(Intent.createChooser(
+                    new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, isi), judul)));
+        }
+
+        @JavascriptInterface
+        public String tempel() {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            ClipData d = cm.getPrimaryClip();
+            return d != null && d.getItemCount() > 0 ? String.valueOf(d.getItemAt(0).coerceToText(MainActivity.this)) : "";
+        }
+
         /** Samakan warna bilah sistem dengan tema aplikasi supaya menu bawah menyatu. */
         @JavascriptInterface
         @SuppressWarnings("deprecation")

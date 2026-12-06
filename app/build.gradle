@@ -1,5 +1,8 @@
 plugins { id 'com.android.application' }
 
+// Kunci tanda tangan tetap dari GitHub Secrets. Tanpa itu, build memakai kunci debug acak.
+def ksFile = System.getenv('KS_FILE')
+
 android {
     namespace 'com.rakitara.rekap'
     compileSdk 34
@@ -7,8 +10,22 @@ android {
         applicationId 'com.rakitara.rekap'
         minSdk 26
         targetSdk 34
-        versionCode 8
-        versionName '1.7'
+        versionCode 9
+        versionName '1.8'
+    }
+    if (ksFile) {
+        signingConfigs {
+            create('rekap') {
+                storeFile file(ksFile)
+                storeType 'pkcs12'
+                storePassword System.getenv('KS_PASS')
+                keyAlias 'rekap'
+                keyPassword System.getenv('KS_PASS')
+            }
+        }
+        buildTypes {
+            debug { signingConfig signingConfigs.getByName('rekap') }
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
