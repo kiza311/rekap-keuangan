@@ -38,8 +38,8 @@
     }
 
     /* Dark Theme (Otomatis via sistem) */
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
+    @media all {
+      :root[data-theme="dark"] {
         --bg: #0f172a;
         --card: #1e293b;
         --line: #334155;
@@ -294,7 +294,7 @@
        10. POLES: tenang, rapat, angka jadi fokus
        ========================================= */
     :root { --good:#07865f; --bad:#d13438; --warn:#a15c00; --hero:#101c3d; --bg:#f5f6f8; --line:#e6e8ee; --shadow:0 1px 2px rgb(16 24 40 / .05); }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --good:#3ecf9b; --bad:#ff7b80; --warn:#f5bd4f; --hero:#17264f; --bg:#0b1020; --card:#141b2e; --line:#252e47; --soft:#1e2842; } }
+    @media all { :root[data-theme="dark"] { --good:#3ecf9b; --bad:#ff7b80; --warn:#f5bd4f; --hero:#17264f; --bg:#0b1020; --card:#141b2e; --line:#252e47; --soft:#1e2842; } }
     main { padding-bottom: 112px; }
     .stack { gap: 14px; }
     .card { border-radius: 18px; padding: 18px; }
@@ -357,6 +357,12 @@
     #msg button { margin-left: 14px; min-height: 30px; padding: 4px 10px; background: none; border: 1px solid currentColor; color: inherit; border-radius: 8px; font-weight: 700; pointer-events: auto; }
     .amount { gap: 8px; flex-wrap: wrap; }
     .chips button { padding-inline: 12px; }
+    #pilih { z-index: 130; }
+    select { appearance: none; -webkit-appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; }
+    .opsi { display: grid; gap: 6px; margin-top: 10px; }
+    .opsi button { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 10px 14px; border-radius: 14px; text-align: left; font-weight: 600; }
+    .opsi button.sel { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 10%, var(--card)); color: var(--acc); }
+    .opsi .ic { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2.4; }
   </style>
 </head>
 <body>
@@ -423,6 +429,13 @@
       <div class="head"><h2 id="sheet-title">Ubah transaksi</h2><button class="link" data-a="tutup">Tutup</button></div>
       <div id="sheet-body"></div>
       <p id="sheet-err" class="bad" role="alert"></p>
+    </div>
+  </div>
+
+  <div id="pilih" class="sheet" role="dialog" aria-modal="true" aria-labelledby="pilih-judul">
+    <div class="sheet-box">
+      <div class="head"><h2 id="pilih-judul">Pilih</h2><button class="link" data-p-tutup>Tutup</button></div>
+      <div id="pilih-isi" class="opsi"></div>
     </div>
   </div>
 
@@ -786,17 +799,19 @@
       Beranda() {
         const s = saran(), keluar = sum(S.tx.filter(x => isOut(x) && x.d.startsWith(today().slice(0, 7))));
         const last = [...S.tx].sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id).slice(0, 4);
+        const kunci = addMonths(today().slice(0, 7) + '-01', -1).slice(0, 7), lalu = sum(S.tx.filter(x => isOut(x) && x.d.startsWith(kunci))) + (S.arsip[kunci] ? S.arsip[kunci].keluar : 0);
+        const banding = S.limit > 0 ? 'Batas bulan ini ' + rp(S.limit) + ', terpakai ' + Math.round(keluar / S.limit * 100) + '%' : lalu > 0 ? (keluar > lalu ? 'Naik ' : 'Turun ') + Math.round(Math.abs(keluar - lalu) / lalu * 100) + '% dari bulan lalu (' + rp(lalu) + ')' : 'Belum ada pembanding bulan lalu';
         const target = S.daruratTarget, pctD = target ? Math.min(100, Math.floor(S.darurat / target * 100)) : 0;
         const rec = Math.round(s.masuk * (S.daruratPct / 100));
         const tempo = S.tagihan.filter(x => !x.lunas).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3);
         return `${S.demo ? '<div class="demo"><span>Data contoh.</span><button class="link" data-a="empty">Mulai dari nol</button></div>' : ''}
         <section class="hero">
-          <span class="lbl">Saldo bisa dipakai</span>
-          <strong>${rp(danaBersih())}</strong>
-          <span class="lbl">Total di semua dompet ${rp(total())}</span>
+          <span class="lbl">Pengeluaran ${bln(today().slice(0, 7))}</span>
+          <strong>${rp(keluar)}</strong>
+          <span class="lbl">${banding}</span>
           <div class="trio">
             <div><span>Pemasukan bulan ini</span><b>${rp(s.masuk)}</b></div>
-            <div><span>Pengeluaran bulan ini</span><b>${rp(keluar)}</b></div>
+            <div><span>Selisih bulan ini</span><b>${rp(s.masuk - keluar)}</b></div>
           </div>
         </section>
         <div class="act">
@@ -907,7 +922,8 @@
       },
       Atur() {
         const bisa = window.Android && window.Android.notifAktif;
-        return card('Pengingat tagihan', bisa ? `<p class="mut">Notifikasi sekitar jam 9 pagi: 3 hari sebelum, 1 hari sebelum, di hari jatuh tempo, dan selama telat.</p>${row('Izin notifikasi', window.Android.notifAktif() ? 'Aktif' : 'Belum diizinkan', window.Android.notifAktif() ? 'good' : 'bad')}${row('Pengingat', S.notif === false ? 'Mati' : 'Nyala')}${window.Android.notifAktif() ? '<button class="wide" data-a="tesNotif">Kirim notifikasi percobaan</button>' : '<button class="pri wide" data-a="izin">Izinkan notifikasi</button>'}<button class="wide" data-a="notif">${S.notif === false ? 'Nyalakan pengingat' : 'Matikan pengingat'}</button>` : '<p class="mut">Notifikasi hanya jalan di aplikasi Android.</p>') +
+        return card('Tampilan', `<div class="seg">${[['terang', 'Terang'], ['gelap', 'Gelap']].map(([k, l]) => `<button data-a="tema" data-k="${k}" class="${(S.tema === 'gelap' ? 'gelap' : 'terang') === k ? 'sel' : ''}">${l}</button>`).join('')}</div>`) +
+        card('Pengingat tagihan', bisa ? `<p class="mut">Notifikasi sekitar jam 9 pagi: 3 hari sebelum, 1 hari sebelum, di hari jatuh tempo, dan selama telat.</p>${row('Izin notifikasi', window.Android.notifAktif() ? 'Aktif' : 'Belum diizinkan', window.Android.notifAktif() ? 'good' : 'bad')}${row('Pengingat', S.notif === false ? 'Mati' : 'Nyala')}${window.Android.notifAktif() ? '<button class="wide" data-a="tesNotif">Kirim notifikasi percobaan</button>' : '<button class="pri wide" data-a="izin">Izinkan notifikasi</button>'}<button class="wide" data-a="notif">${S.notif === false ? 'Nyalakan pengingat' : 'Matikan pengingat'}</button>` : '<p class="mut">Notifikasi hanya jalan di aplikasi Android.</p>') +
         card('Profil', `<label for="nm">Nama panggilan</label><input id="nm" maxlength="24" value="${esc(S.nama)}"><button class="wide" data-a="nama">Simpan nama</button>`) +
         card('Dana Darurat', `<p class="mut">Atur target dan saran potongan (tidak otomatis memotong saldo, hanya sebagai pengingat di Beranda).</p><label for="dp">Saran Potongan (%)</label><input id="dp" type="number" min="0" max="100" value="${S.daruratPct}"><label for="dt">Target Dana Darurat (Rp)</label>${amt('dt', 'Target', '', S.daruratTarget)}<button class="wide" data-a="cfgDarurat">Simpan Pengaturan</button>`) +
         card('Cek saldo asli', `<select id="cw" aria-label="Dompet">${opts(WAL[0])}</select>${amt('cn', 'Uang yang beneran ada (Rp)')}<button class="wide" data-a="cek">Cocokkan</button>`) +
@@ -933,6 +949,7 @@
       $('gear').innerHTML = icon('Atur');
       $('gear').hidden = $('nav').hidden = !S.siap;
       $('gear').className = 'link';
+      document.documentElement.dataset.theme = S.tema === 'gelap' ? 'dark' : 'light';
       sinkronPengingat();
     }
 
@@ -999,6 +1016,7 @@
       // Navigasi & Tab
       if (a === 'tab') { tab = b.dataset.t; if (tab === 'Riwayat') tanggal = ''; scrollTo(0, 0); }
       else if (a === 'rencana') { rencanaTab = b.dataset.r; tab = 'Rencana'; scrollTo(0, 0); }
+      else if (a === 'tema') { S.tema = b.dataset.k === 'gelap' ? 'gelap' : 'terang'; }
       else if (a === 'saring') saring = b.dataset.k;
       else if (a === 'lepasTanggal') tanggal = '';
       else if (a === 'notif') { S.notif = S.notif === false; say(S.notif ? 'Pengingat dinyalakan.' : 'Pengingat dimatikan.'); }
@@ -1179,7 +1197,7 @@
         let d; try { d = JSON.parse($('rs').value); } catch (e) {}
         let ok = false; try { ok = sah(d); } catch (e) {}
         if (!ok) return say('Teks cadangan tidak valid. Tempel seluruh isinya.');
-        S = d; S.siap = true; S.demo = false; S.nama = String(S.nama || ''); S.limit = Number(S.limit) || 0; S.cfg = { hari: 7 }; S.tagihan ??= []; S.daruratPct ??= 10; S.darurat ??= 0; S.daruratTarget ??= 0; rapikanDarurat(); tab = 'Beranda'; say('Data dipulihkan.');
+        S = d; S.siap = true; S.demo = false; S.nama = String(S.nama || ''); S.limit = Number(S.limit) || 0; S.cfg = { hari: 7 }; S.tagihan ??= []; S.daruratPct ??= 10; S.darurat ??= 0; S.daruratTarget ??= 0; S.tema = S.tema === 'gelap' ? 'gelap' : 'terang'; rapikanDarurat(); tab = 'Beranda'; say('Data dipulihkan.');
       }
       draw();
     });
@@ -1205,11 +1223,34 @@
     day = today();
     month = today().slice(0, 7);
 
+    // Semua <select> dibuka sebagai lembar pilihan buatan sendiri.
+    let pilihan = null, pilihAt = 0;
+    function bukaPilih(s) {
+      if (Date.now() - pilihAt < 400) return;
+      pilihAt = Date.now(); pilihan = s;
+      const lab = document.querySelector('label[for="' + s.id + '"]');
+      $('pilih-judul').textContent = (lab ? lab.textContent : s.getAttribute('aria-label')) || 'Pilih';
+      $('pilih-isi').innerHTML = [...s.options].map(o => `<button type="button" data-v="${esc(o.value)}" class="${o.value === s.value ? 'sel' : ''}"><span>${esc(o.text)}</span>${o.value === s.value ? '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>' : ''}</button>`).join('');
+      $('pilih').classList.add('show');
+    }
+    const tutupPilih = () => { $('pilih').classList.remove('show'); pilihan = null; };
+    ['mousedown', 'click'].forEach(ev => document.addEventListener(ev, e => {
+      const s = e.target.closest && e.target.closest('select');
+      if (s && !s.disabled) { e.preventDefault(); e.stopPropagation(); if (ev === 'click' || !('ontouchstart' in window)) bukaPilih(s); }
+    }, true));
+    document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName === 'SELECT') { e.preventDefault(); bukaPilih(e.target); } });
+    $('pilih').addEventListener('click', e => {
+      const b = e.target.closest('button[data-v]');
+      if (b && pilihan) { const s = pilihan; s.value = b.dataset.v; tutupPilih(); s.dispatchEvent(new Event('change', { bubbles: true })); }
+      else if (e.target.closest('[data-p-tutup]') || e.target === $('pilih')) tutupPilih();
+    });
+
     // Dipanggil Android setelah izin notifikasi berubah
     window.segarkan = () => { if (tab === 'Atur') draw(); };
 
     // Dipanggil tombol kembali Android
     window.goBack = () => {
+      if ($('pilih').classList.contains('show')) { tutupPilih(); return true; }
       if ($('sheet').classList.contains('show')) { tutupUbah(); return true; }
       if ($('modal').classList.contains('show')) { closeModal(); return true; }
       if (S.siap && tab !== 'Beranda') { tab = 'Beranda'; draw(); return true; }
