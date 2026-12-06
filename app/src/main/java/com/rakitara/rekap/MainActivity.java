@@ -23,9 +23,13 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+
+import org.json.JSONObject;
 
 /** Membungkus assets/index.html. Data disimpan di localStorage milik aplikasi. */
 public class MainActivity extends Activity {
@@ -51,6 +55,34 @@ public class MainActivity extends Activity {
         super.onResume();
         web.evaluateJavascript("window.depan && window.depan()", null);
         web.evaluateJavascript("window.segarkan && window.segarkan()", null);
+    }
+
+    private static final int PILIH_BERKAS = 7;
+
+    @Override
+    protected void onActivityResult(int req, int hasil, Intent data) {
+        super.onActivityResult(req, hasil, data);
+        if (req != PILIH_BERKAS || hasil != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        try (InputStream in = getContentResolver().openInputStream(data.getData())) {
+            if (in == null) {
+                return;
+            }
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                if (out.size() > 8_000_000) {
+                    return;
+                }
+            }
+            String isi = new String(out.toByteArray(), StandardCharsets.UTF_8);
+            web.evaluateJavascript("window.berkasDipilih && window.berkasDipilih(" + JSONObject.quote(isi) + ")", null);
+        } catch (IOException e) {
+            android.util.Log.w("Berkas", "Gagal membaca berkas cadangan", e);
+        }
     }
 
     @Override
@@ -133,6 +165,13 @@ public class MainActivity extends Activity {
         public void bagikan(String judul, String isi) {
             runOnUiThread(() -> startActivity(Intent.createChooser(
                     new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, isi), judul)));
+        }
+
+        @JavascriptInterface
+        public void pilihBerkas() {
+            runOnUiThread(() -> startActivityForResult(
+                    new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"),
+                    PILIH_BERKAS));
         }
 
         @JavascriptInterface

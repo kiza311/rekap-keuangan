@@ -95,7 +95,7 @@ public class Pengingat extends BroadcastReceiver {
                 }
                 tampilkan(c, 1001, "Rekap mingguan", isi);
             }
-            if (data.optBoolean("c", false)) {
+            if (data.optBoolean("c", false) && !LocalDate.now().toString().equals(data.optString("a"))) {
                 tampilkan(c, 1000, "Sudah catat keuangan hari ini?", "Luangkan semenit buat catat pengeluaran hari ini biar nggak ada yang terlewat.");
             }
         } catch (JSONException | java.time.format.DateTimeParseException e) {

@@ -434,6 +434,62 @@
     #view > details.card { margin-bottom: 12px; }
     details.card .two > div { min-width: 0; }
     .row > b { white-space: nowrap; }
+
+    /* =========================================
+       13. KOMPONEN: daftar pengaturan, onboarding, pencarian, saklar
+       ========================================= */
+    body.onb main { padding-bottom: 16px; }
+    .tname small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--mut); }
+    .group-title { margin: 22px 4px 8px; font-size: 12px; font-weight: 700; color: var(--mut); }
+    .group { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+    .item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 16px; border: 0; border-radius: 0; background: none; color: var(--fg); text-align: left; box-shadow: none; font-weight: 600; font-size: 14px; }
+    .item + .item { border-top: 1px solid var(--line); }
+    .item:active { background: var(--soft); }
+    .item .dotic { margin: 0; flex: none; }
+    .item .tname { flex: 1; min-width: 0; }
+    .chev { width: 18px; height: 18px; flex: none; stroke: var(--mut); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .back { justify-content: flex-start; width: auto; min-height: 36px; padding: 4px 8px 4px 0; border: 0; background: none; box-shadow: none; color: var(--acc); font-size: 14px; gap: 2px; }
+    .back .chev { stroke: var(--acc); }
+    .seg.dua { grid-template-columns: 1fr 1fr; margin-bottom: 0; }
+    .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 56px; margin: 0; padding: 10px 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-align: left; font-size: 14px; font-weight: 600; color: var(--fg); position: relative; cursor: pointer; }
+    .switch + .switch, .switch + button.wide { border-top: 1px solid var(--line); }
+    .switch small { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--mut); line-height: 1.4; }
+    .switch input { position: absolute; right: 0; width: 46px; height: 28px; margin: 0; opacity: 0; }
+    .sw { position: relative; flex: none; width: 46px; height: 28px; border-radius: 99px; background: var(--line); transition: background .2s; }
+    .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .2s; }
+    .switch input:checked + .sw, .switch[aria-checked="true"] .sw { background: var(--acc); }
+    .switch input:checked + .sw::after, .switch[aria-checked="true"] .sw::after { transform: translateX(18px); }
+    .switch input:focus-visible + .sw { outline: 3px solid var(--soft); }
+    .opsi-grup { margin-top: 18px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+    .opsi-grup .switch + .switch { border-top: 1px solid var(--line); }
+    .cap { margin: 4px 2px 8px; font-size: 12px; font-weight: 700; color: var(--mut); }
+    .searchbar { display: flex; gap: 8px; }
+    .search { position: relative; flex: 1; min-width: 0; }
+    .search .ic { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); stroke: var(--mut); pointer-events: none; }
+    .search input { margin: 0; padding-left: 42px; -webkit-appearance: none; appearance: none; }
+    input[type="search"]::-webkit-search-cancel-button { display: none; }
+    .iconbtn { position: relative; flex: none; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 14px; }
+    .iconbtn .ic { width: 20px; height: 20px; }
+    .badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--acc); color: var(--on); font-size: 10px; font-weight: 700; display: grid; place-items: center; }
+    .chips.aktif { margin-top: -4px; }
+    .tag { gap: 8px; background: var(--soft) !important; border-color: transparent !important; color: var(--acc) !important; }
+    .tag svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.6; stroke-linecap: round; }
+    .ob { display: flex; flex-direction: column; min-height: calc(100dvh - 32px); }
+    .ob-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+    .ob-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0; }
+    .ob h1 { margin: 0 0 12px; font-size: 28px; line-height: 1.18; letter-spacing: -.8px; }
+    .ob-body > p { margin: 0 0 28px; font-size: 14px; line-height: 1.6; color: var(--mut); }
+    .ob-logo { width: 72px; height: 72px; margin-bottom: 28px; }
+    .ob-points { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+    .ob-points li { display: flex; align-items: center; gap: 14px; font-size: 14px; line-height: 1.45; }
+    .ob-points .dotic { margin: 0; flex: none; }
+    .ob-actions { display: grid; gap: 6px; padding-bottom: 8px; }
+    .dots { display: flex; gap: 6px; }
+    .dots i { width: 22px; height: 4px; border-radius: 2px; background: var(--line); }
+    .dots i.on { background: var(--acc); }
+    .ob .money { margin-top: 4px; }
+    .ob label { margin-top: 0; }
+    .sheet-box .two { margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -463,7 +519,7 @@
           <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM16 12h2"/><circle cx="16" cy="12" r="2"/></svg>
         </span>
         <div>
-          <h1 id="title">Rekap Uang</h1>
+          <h1 id="title">Dompet Pintar</h1>
           <span id="date"></span>
         </div>
       </div>
@@ -518,6 +574,13 @@
       <p id="pin-msg" class="bad" role="alert"></p>
       <div id="pad" class="pad"></div>
       <button type="button" class="link" id="pin-lupa">Lupa PIN?</button>
+    </div>
+  </div>
+
+  <div id="filter" class="sheet" role="dialog" aria-modal="true" aria-labelledby="filter-judul">
+    <div class="sheet-box">
+      <div class="head"><h2 id="filter-judul">Filter transaksi</h2><button class="link" data-a="tutupFilter">Tutup</button></div>
+      <div id="filter-isi"></div>
     </div>
   </div>
 
@@ -786,11 +849,24 @@
       Rencana: '<path d="M5 21V4h12l-2 4 2 4H5"/>',
       Tagihan: '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>',
       Dompet: '<path d="M4 6h16v12H4zM16 12h2"/><circle cx="16" cy="12" r="2"/>',
+      Profil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+      Tampilan: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      PIN: '<path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3"/>',
+      Anggaran: '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+      Batas: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+      Template: '<path d="M13 3L5 14h6l-1 7 9-12h-6z"/>',
+      Cek: '<path d="M5 12l5 5 9-10"/>',
+      Notif: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 20a2 2 0 0 0 4 0"/>',
+      Cadangan: '<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+      Hapus: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+      Tentang: '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>',
+      Filter: '<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
+      Cari: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
       Shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>'
     };
     
     const icon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k] || ICON.Catat}</svg>`;
-    const pulih = () => `<label for="rs">Tempel teks cadangan</label><textarea id="rs" rows="2" style="width:100%"></textarea>${window.Android && window.Android.tempel ? '<button class="wide" data-a="tempel">Tempel dari clipboard</button>' : ''}<button class="wide" data-a="pulih">Pulihkan data</button>`;
+    const pulih = () => `<label for="rs">Tempel teks cadangan</label><textarea id="rs" rows="2" style="width:100%"></textarea><div class="two">${window.Android && window.Android.pilihBerkas ? '<button data-a="pilihBerkas">Pilih berkas</button>' : ''}${window.Android && window.Android.tempel ? '<button data-a="tempel">Tempel</button>' : ''}</div><button class="wide" data-a="pulih">Pulihkan data</button>`;
     const row = (a, b, c = '') => `<div class="row"><span>${a}</span><b class="${c}">${b}</b></div>`;
     const card = (h, b) => `<div class="card">${h ? `<h2>${h}</h2>` : ''}${b}</div>`;
     const bar = (a, b) => `<div class="bar ${a > b ? 'over' : ''}"><i style="width:${b > 0 ? Math.min(100, Math.max(0, a / b * 100)) : 0}%"></i></div>`;
@@ -803,6 +879,7 @@
 
     const KAT = { keluar: ['Makan', 'Transport', 'Jajan', 'Pulsa', 'Kesehatan', 'Hiburan', 'Listrik', 'Cicilan', 'Lainnya'], masuk: ['Gaji', 'Usaha', 'Bonus', 'Lainnya'] };
     let kat = null;
+    let ob = 0, obNama = '', obSaldo = 0, obLimit = 0, obPulih = false, aturSub = '';
     const bulanKey = i => addMonths(today().slice(0, 7) + '-01', i).slice(0, 7);
     // Rata-rata sisa pemasukan per bulan dari data 3 bulan terakhir (termasuk arsip).
     function kapasitasTabung() {
@@ -935,7 +1012,7 @@
     function bukaUbah(id) {
       const x = S.tx.find(x => x.id === id);
       if (!x) return;
-      ubahId = id; yakinHapus = false;
+      ubahId = id; yakinHapus = false; $('sheet-title').textContent = 'Ubah transaksi';
       const terkait = !!(x.p || x.b);
       $('sheet-body').innerHTML = `<label for="e-n">Jumlah (Rp)</label>${amt('e-n', '0', '', x.n)}
         ${x.g === 'pindah' ? '' : `<label for="e-c">Keterangan</label><input id="e-c" maxlength="40" value="${esc(x.c)}" ${terkait ? 'readonly' : ''}>`}
@@ -947,6 +1024,31 @@
         <button class="wide danger" data-a="del">Hapus transaksi</button>`;
       $('sheet-err').textContent = '';
       $('sheet').classList.add('show');
+    }
+    function bukaFilter() {
+      const kats = [...new Set(S.tx.filter(x => x.g !== 'pindah').map(x => x.c))].sort();
+      $('filter-isi').innerHTML = `<label for="fk">Kategori</label><select id="fk"><option value="">Semua kategori</option>${kats.map(c => `<option value="${esc(c)}" ${c === fKat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        <label for="fw">Dompet</label><select id="fw"><option value="">Semua dompet</option>${WAL.map(w => `<option value="${esc(w)}" ${w === fWal ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>
+        <div class="two"><div><label for="fd1">Dari tanggal</label><input id="fd1" type="date" value="${fDari}"></div><div><label for="fd2">Sampai tanggal</label><input id="fd2" type="date" value="${fSampai}"></div></div>
+        <div class="two" style="margin-top:20px"><button data-a="lepasFilter">Hapus filter</button><button class="pri" data-a="terapkanFilter">Terapkan</button></div>`;
+      $('filter').classList.add('show');
+    }
+    function bukaUbahR(id) {
+      const r = S.ulang.find(x => x.id === id); if (!r) return;
+      ubahId = id; $('sheet-title').textContent = 'Ubah transaksi berulang';
+      $('sheet-body').innerHTML = `<label for="r-n">Jumlah (Rp)</label>${amt('r-n', '0', '', r.n)}<label for="r-c">Nama</label><input id="r-c" maxlength="40" value="${esc(r.c)}"><label for="r-w">Dompet</label><select id="r-w">${opts(r.w)}</select><label for="r-t">Tanggal tiap bulan (1-31)</label><input id="r-t" type="number" min="1" max="31" inputmode="numeric" value="${r.tgl}">
+        <button class="pri wide" data-a="simpanR">Simpan perubahan</button><button class="wide" data-a="jedaR" data-p="${r.id}">${r.aktif ? 'Jeda' : 'Lanjutkan'}</button><button class="wide danger" data-a="hapusR" data-p="${r.id}">Hapus</button>`;
+      $('sheet-err').textContent = ''; $('sheet').classList.add('show');
+    }
+    function simpanR() {
+      const r = S.ulang.find(x => x.id === ubahId), gagal = t => { $('sheet-err').textContent = t; };
+      if (!r) return;
+      const n = angka('r-n'), c = $('r-c').value.trim(), tg = Math.floor(Number($('r-t').value));
+      if (!n || !c) return gagal('Isi nama dan jumlah.');
+      if (!(tg >= 1 && tg <= 31)) return gagal('Tanggal harus 1 sampai 31.');
+      if (tg !== r.tgl) { const lewat = dueFor(today().slice(0, 7), tg) < today(); r.due = dueFor(lewat ? bulanKey(1) : today().slice(0, 7), tg); }
+      Object.assign(r, { n, c, w: $('r-w').value, tgl: tg });
+      tutupUbah(); say('Perubahan disimpan.'); draw();
     }
     const tutupUbah = () => { $('sheet').classList.remove('show'); ubahId = null; };
 
@@ -987,7 +1089,7 @@
     // Kirim daftar tagihan ke Android supaya bisa diingatkan walau aplikasi ditutup.
     const sinkronPengingat = () => {
       if (!window.Android || !window.Android.jadwal) return;
-      window.Android.jadwal(JSON.stringify({ c: !!S.siap && S.notifCatat !== false, m: !!S.siap && S.notifMingguan !== false, w: (r => ({ d: today(), k: r.k, top: r.top ? r.top[0] : '', tn: r.top ? r.top[1] : 0 }))(rekapMinggu(0)), t: S.siap && S.notif !== false ? S.tagihan.filter(t => !t.lunas).map(t => ({ n: t.nama, d: t.due, t: t.target, k: Math.max(0, t.target - t.saved) })) : [] }));
+      window.Android.jadwal(JSON.stringify({ c: !!S.siap && S.notifCatat !== false, m: !!S.siap && S.notifMingguan !== false, a: S.tx.some(x => x.d === today()) ? today() : '', w: (r => ({ d: today(), k: r.k, top: r.top ? r.top[0] : '', tn: r.top ? r.top[1] : 0 }))(rekapMinggu(0)), t: S.siap && S.notif !== false ? S.tagihan.filter(t => !t.lunas).map(t => ({ n: t.nama, d: t.due, t: t.target, k: Math.max(0, t.target - t.saved) })) : [] }));
     };
 
     // =========================================
@@ -1024,7 +1126,14 @@
     // =========================================
     const V = {
       Mulai() {
-        return card('Halo, aku bantu catat keuanganmu', `<p class="mut">Isi sekali saja. Semua bisa diubah nanti.</p><label for="on">Nama panggilan</label><input id="on" maxlength="24" autocomplete="off" placeholder="Nama kamu"><label for="os">Uang cash sekarang (Rp)</label>${amt('os', '0')}<label for="ol">Batas pengeluaran per bulan (boleh dikosongkan)</label>${amt('ol', 'Opsional')}<button class="pri wide save" data-a="mulai">Mulai</button>`) + card('Sudah punya cadangan?', pulih());
+        if (obPulih) return `<section class="ob"><div class="ob-top"><button class="link" data-a="obBack">Kembali</button></div><div class="ob-body"><h1>Pulihkan cadangan</h1><p>Tempel teks cadangan atau pilih berkas yang pernah kamu simpan.</p>${pulih()}</div></section>`;
+        const top = `<div class="ob-top"><button class="link" data-a="obBack">Kembali</button><div class="dots" aria-label="Langkah ${ob} dari 3">${[1, 2, 3].map(i => `<i class="${i <= ob ? 'on' : ''}"></i>`).join('')}</div><span style="width:56px"></span></div>`;
+        if (ob === 0) return `<section class="ob"><div class="ob-body"><svg class="ob-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#070B1F"/><g transform="translate(8 8)"><path fill="#4C66FF" d="M2,2H22V22H2Z"/><path fill="#4C66FF" d="M26,2H36A10,10 0 0 1 36,22H26Z"/><path fill="#F2F4FF" d="M2,26H22V46H2Z"/><path fill="#FF7A45" d="M26,26H36L46,46H26Z"/></g></svg><h1>Dompet Pintar</h1><p>Catat uang masuk dan keluar, atur goal, dan lihat berapa yang aman kamu pakai. Semua tersimpan di HP kamu.</p>
+          <ul class="ob-points">${[['PIN', 'Tanpa akun dan tanpa internet. Datamu tidak pernah keluar dari HP.'], ['Tabungan', 'Goal dengan perkiraan tanggal tercapai.'], ['Notif', 'Pengingat tagihan dan anggaran, biar nggak kelewat.']].map(([i, t]) => `<li><span class="dotic">${icon(i)}</span><span>${t}</span></li>`).join('')}</ul></div>
+          <div class="ob-actions"><button class="pri wide" data-a="obNext">Mulai</button><button class="link" data-a="obRestore">Sudah punya cadangan? Pulihkan</button></div></section>`;
+        if (ob === 1) return `<section class="ob">${top}<div class="ob-body"><h1>Siapa namamu?</h1><p>Dipakai untuk sapaan di Beranda. Boleh dikosongkan.</p><label for="on">Nama panggilan</label><input id="on" maxlength="24" autocomplete="off" placeholder="Contoh: Kiza" value="${esc(obNama)}"></div><div class="ob-actions"><button class="pri wide" data-a="obNext">Lanjut</button><button class="link" data-a="obSkip">Lewati</button></div></section>`;
+        if (ob === 2) return `<section class="ob">${top}<div class="ob-body"><h1>Berapa uang tunai kamu sekarang?</h1><p>Ini jadi saldo awal dompet Cash. Rekening dan e-wallet bisa ditambah nanti di tab Dompet.</p><label for="os">Saldo awal</label><div class="money"><span>Rp</span>${amt('os', '0', 'amt', obSaldo || '')}</div></div><div class="ob-actions"><button class="pri wide" data-a="obNext">Lanjut</button><button class="link" data-a="obSkip">Lewati</button></div></section>`;
+        return `<section class="ob">${top}<div class="ob-body"><h1>Batas pengeluaran per bulan</h1><p>Kamu akan diingatkan kalau pengeluaran mendekati batas ini. Boleh dikosongkan dan diubah kapan saja.</p><label for="ol">Batas bulanan</label><div class="money"><span>Rp</span>${amt('ol', '0', 'amt', obLimit || '')}</div><div class="chips" style="margin-top:14px">${[1000000, 2000000, 3000000, 5000000].map(n => `<button data-a="obChip" data-n="${n}">${rp(n)}</button>`).join('')}</div></div><div class="ob-actions"><button class="pri wide" data-a="obNext">Selesai</button><button class="link" data-a="obSkip">Lewati</button></div></section>`;
       },
       Beranda() {
         const s = saran(), keluar = sum(S.tx.filter(x => isOut(x) && x.d.startsWith(today().slice(0, 7))));
@@ -1034,7 +1143,7 @@
         const target = S.daruratTarget, pctD = target ? Math.min(100, Math.floor(S.darurat / target * 100)) : 0;
         const rec = Math.round(s.masuk * (S.daruratPct / 100));
         const tempo = S.tagihan.filter(x => !x.lunas).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3);
-        return `${S.demo ? '<div class="demo"><span>Data contoh.</span><button class="link" data-a="empty">Mulai dari nol</button></div>' : ''}
+        return `
         <section class="hero">
           <span class="lbl">Pengeluaran ${bln(today().slice(0, 7))}</span>
           <strong>${rp(keluar)}</strong>
@@ -1049,12 +1158,12 @@
         </div>
         ${card('', `<div class="head"><h2>Arus kas</h2><button class="link" data-a="tab" data-t="Bulan">Laporan bulan</button></div>${getHomeChart()}`)}
         ${(() => { const hr = dt(today()).getDay(); return hr === 0 ? kartuMinggu(rekapMinggu(0), 'Rekap minggu ini') : hr === 1 ? kartuMinggu(rekapMinggu(-1), 'Rekap minggu lalu') : ''; })()}
-        ${(() => { const c = hariCadang(); return S.tx.length > 3 && (c === null || c >= 14) ? `<div class="insight-box"><div class="ic-wrap warn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg></div><p>${c === null ? 'Datamu belum pernah dicadangkan.' : 'Terakhir dicadangkan ' + c + ' hari lalu.'} <button class="link" data-a="tab" data-t="Atur">Cadangkan</button></p></div>` : ''; })()}
+        ${(() => { const c = hariCadang(); return S.tx.length > 3 && (c === null || c >= 14) ? `<div class="insight-box"><div class="ic-wrap warn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg></div><p>${c === null ? 'Datamu belum pernah dicadangkan.' : 'Terakhir dicadangkan ' + c + ' hari lalu.'} <button class="link" data-a="atur" data-s="cadangan">Cadangkan</button></p></div>` : ''; })()}
         ${getInsight()}
         ${tempo.length ? card('', `<div class="head"><h2>Tagihan terdekat</h2><button class="link" data-a="rencana" data-r="Tagihan">Semua</button></div>${tempo.map(x => { const d = need(x).days; return `<div class="row"><span>${esc(x.nama)}<br><span class="mut">${tglth(x.due)}, ${rp(x.target)}</span></span><span class="pill ${d <= 0 ? 'bad' : d <= 3 ? 'warn' : ''}">${d < 0 ? 'Telat ' + -d + ' hari' : d === 0 ? 'Hari ini' : d + ' hari lagi'}</span></div>`; }).join('')}`) : ''}
-        ${S.limit > 0 ? card('', `<div class="head"><h2>Batas bulan ini</h2><button class="link" data-a="tab" data-t="Atur">Ubah</button></div><div class="bar ${s.bulan > S.limit ? 'over' : ''}"><i style="width:${Math.min(100, s.bulan / S.limit * 100)}%"></i></div><div class="head mut" style="margin-bottom:0"><span>Terpakai ${rp(s.bulan)}</span><span>dari ${rp(S.limit)}</span></div>`) : ''}
-        ${(() => { const a = KAT.keluar.filter(k => S.anggaran[k] > 0); return a.length ? card('', `<div class="head"><h2>Anggaran bulan ini</h2><button class="link" data-a="tab" data-t="Atur">Atur</button></div>${a.map(k => { const u = pakaiBulan(k), b = S.anggaran[k]; return `<div class="ang"><div class="head" style="margin-bottom:4px"><span>${esc(k)}</span><span class="${u > b ? 'bad' : 'mut'}">${rp(u)} / ${rp(b)}</span></div>${bar(u, b)}</div>`; }).join('')}`) : ''; })()}
-        ${card('', `<div class="head"><h2>Dana darurat</h2><button class="link" data-a="tab" data-t="Atur">Atur target</button></div>
+        ${S.limit > 0 ? card('', `<div class="head"><h2>Batas bulan ini</h2><button class="link" data-a="atur" data-s="batas">Ubah</button></div><div class="bar ${s.bulan > S.limit ? 'over' : ''}"><i style="width:${Math.min(100, s.bulan / S.limit * 100)}%"></i></div><div class="head mut" style="margin-bottom:0"><span>Terpakai ${rp(s.bulan)}</span><span>dari ${rp(S.limit)}</span></div>`) : ''}
+        ${(() => { const a = KAT.keluar.filter(k => S.anggaran[k] > 0); return a.length ? card('', `<div class="head"><h2>Anggaran bulan ini</h2><button class="link" data-a="atur" data-s="anggaran">Atur</button></div>${a.map(k => { const u = pakaiBulan(k), b = S.anggaran[k]; return `<div class="ang"><div class="head" style="margin-bottom:4px"><span>${esc(k)}</span><span class="${u > b ? 'bad' : 'mut'}">${rp(u)} / ${rp(b)}</span></div>${bar(u, b)}</div>`; }).join('')}`) : ''; })()}
+        ${card('', `<div class="head"><h2>Dana darurat</h2><button class="link" data-a="atur" data-s="darurat">Atur target</button></div>
           <div class="amount"><strong>${rp(S.darurat)}</strong><span class="mut">${target ? 'dari ' + rp(target) : 'target belum diisi'}</span></div>
           ${target ? `<div class="bar"><i style="width:${pctD}%"></i></div>` : ''}
           ${WAL.filter(daruratDi).map(w => row(esc(w), rp(daruratDi(w)), saldo(w) < daruratDi(w) ? 'bad' : '')).join('')}
@@ -1069,11 +1178,11 @@
         const seg = `<div class="seg">${[['keluar', 'Pengeluaran'], ['masuk', 'Pemasukan'], ['pindah', 'Transfer']].map(([k, l]) => `<button data-a="kind" data-k="${k}" class="${k === kind ? 'sel' : ''}">${l}</button>`).join('')}</div>`;
         if (kind === 'pindah' && WAL.length < 2) return seg + card('Butuh dua dompet', `<p class="mut">Tambah satu dompet lagi untuk memindahkan saldo.</p><input id="n" hidden><button class="pri wide" data-a="tab" data-t="Dompet">Tambah dompet</button>`);
         const tpl = kind === 'pindah' ? [] : S.templat.filter(t => t.g === (kind === 'masuk' ? 'masuk' : 'bebas'));
-        return seg + (tpl.length ? `<div class="chips" aria-label="Template cepat">${tpl.map(t => `<button data-a="tpl" data-p="${t.id}">${esc(t.c)} ${rp(t.n)}</button>`).join('')}</div>` : '') + card('', `<label for="n">Jumlah</label><div class="money"><span>Rp</span>${amt('n', '0', 'amt')}</div>
+        return seg + (tpl.length ? `<div class="cap">Template cepat</div><div class="chips" aria-label="Template cepat">${tpl.map(t => `<button data-a="tpl" data-p="${t.id}">${esc(t.c)} ${rp(t.n)}</button>`).join('')}</div>` : '') + card('', `<label for="n">Jumlah</label><div class="money"><span>Rp</span>${amt('n', '0', 'amt')}</div>
         ${kind === 'pindah' ? `<label for="w">Dari</label><select id="w">${opts(WAL[0])}</select><label for="to">Ke</label><select id="to">${opts(WAL[1])}</select>` : `<label>${kind === 'masuk' ? 'Dari mana' : 'Untuk apa'}</label><div class="kats">${KAT[kind].map(k => `<button type="button" data-a="kat" data-k="${k}" class="${k === kat ? 'sel' : ''}"><span class="dotic ${kind}">${icon(k)}</span>${k}</button>`).join('')}</div><div id="ket-wrap" ${kat === 'Lainnya' ? '' : 'hidden'}><label for="ket">Tulis sendiri</label><input id="ket" maxlength="40" autocomplete="off" placeholder="${kind === 'masuk' ? 'Contoh: jual barang bekas' : 'Contoh: servis motor'}"></div><label for="w">Dompet</label><select id="w">${opts(WAL[0])}</select>`}
         <label for="d">Tanggal</label><input id="d" type="date" value="${today()}" max="${today()}" min="${addMonths(today().slice(0, 7) + '-01', -2)}">
         <label for="note">Catatan</label><input id="note" placeholder="Opsional">
-        ${kind === 'pindah' ? '' : '<label class="cek"><input type="checkbox" id="ulang"> Ulangi tiap bulan di tanggal ini</label><label class="cek"><input type="checkbox" id="tpl"> Simpan jadi template cepat</label>'}
+        ${kind === 'pindah' ? '' : '<div class="opsi-grup"><label class="switch"><span>Ulangi tiap bulan<small>Dicatat otomatis di tanggal yang sama</small></span><input type="checkbox" id="ulang"><i class="sw"></i></label><label class="switch"><span>Simpan sebagai template<small>Jadi tombol cepat di atas halaman ini</small></span><input type="checkbox" id="tpl"><i class="sw"></i></label></div>'}
         <button class="pri wide save" data-a="simpan">Simpan</button>`);
       },
       Dompet() {
@@ -1084,14 +1193,10 @@
         card('Tambah dompet', `<label for="wn">Nama dompet</label><input id="wn" maxlength="24" placeholder="Contoh: BCA, SeaBank, ShopeePay"><label for="ws">Saldo sekarang (Rp)</label>${amt('ws', '0')}<button class="pri wide" data-a="addw">Tambah dompet</button>`);
       },
       Riwayat() {
-        return `<input id="cari" type="search" placeholder="Cari keterangan, dompet, atau nominal" aria-label="Cari transaksi" value="${esc(cari)}">
+        const aktif = [fKat && ['kat', fKat], fWal && ['wal', fWal], (fDari || fSampai) && ['tgl', fDari && fSampai ? (fDari === fSampai ? tgl(fDari) : tgl(fDari) + ' sampai ' + tgl(fSampai)) : fDari ? 'Sejak ' + tgl(fDari) : 'Sampai ' + tgl(fSampai)]].filter(Boolean);
+        return `<div class="searchbar"><div class="search">${icon('Cari')}<input id="cari" type="search" placeholder="Cari transaksi" aria-label="Cari transaksi" value="${esc(cari)}"></div><button class="iconbtn" data-a="bukaFilter" aria-label="Filter">${icon('Filter')}${aktif.length ? `<span class="badge">${aktif.length}</span>` : ''}</button><button class="iconbtn" data-a="tab" data-t="Bulan" aria-label="Laporan bulan">${icon('Bulan')}</button></div>
         <div class="chips">${[['semua', 'Semua'], ['masuk', 'Masuk'], ['keluar', 'Keluar'], ['pindah', 'Transfer']].map(([k, l]) => `<button data-a="saring" data-k="${k}" class="${k === saring ? 'sel' : ''}">${l}</button>`).join('')}</div>
-        <button class="link" data-a="tab" data-t="Bulan" style="display:block;margin:0 0 12px auto">Laporan bulan</button>
-        <details class="card" ${fDari || fSampai || fKat || fWal ? 'open' : ''}><summary>Filter lanjutan</summary>
-          <label for="fk">Kategori</label><select id="fk"><option value="">Semua kategori</option>${[...new Set(S.tx.filter(x => x.g !== 'pindah').map(x => x.c))].sort().map(c => `<option value="${esc(c)}" ${c === fKat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-          <label for="fw">Dompet</label><select id="fw"><option value="">Semua dompet</option>${WAL.map(w => `<option value="${esc(w)}" ${w === fWal ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>
-          <div class="two"><div><label for="fd1">Dari tanggal</label><input id="fd1" type="date" value="${fDari}"></div><div><label for="fd2">Sampai tanggal</label><input id="fd2" type="date" value="${fSampai}"></div></div>
-          <button class="wide" data-a="lepasFilter">Hapus semua filter</button></details>
+        ${aktif.length ? `<div class="chips aktif">${aktif.map(([k, l]) => `<button class="tag" data-a="lepasF" data-k="${k}">${esc(l)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`).join('')}</div>` : ''}
         <div id="daftar" class="stack">${daftarRiwayat()}</div>`;
       },
       Bulan() {
@@ -1162,26 +1267,36 @@
       },
       Rutin() {
         const r = S.ulang;
-        return card('Transaksi berulang', `<p class="mut">Dicatat otomatis tiap bulan di tanggal yang dipilih, termasuk kalau app lama nggak dibuka.</p>${r.map(x => `<div class="row"><span>${esc(x.c)}<br><span class="mut">${x.g === 'masuk' ? 'Masuk' : 'Keluar'} ${rp(x.n)}, tiap tgl ${x.tgl}, ${esc(x.w)}${x.aktif ? ', berikutnya ' + tglth(x.due) : ', dijeda'}</span></span><span class="two" style="gap:6px"><button class="link" data-a="jedaR" data-p="${x.id}">${x.aktif ? 'Jeda' : 'Lanjut'}</button><button class="link bad" data-a="hapusR" data-p="${x.id}">Hapus</button></span></div>`).join('') || `<div class="empty-state">${emptySVG}<p>Belum ada. Tambah di bawah, atau centang "Ulangi tiap bulan" saat mencatat.</p></div>`}`) +
+        return card('', `<p class="mut">Dicatat otomatis tiap bulan di tanggal yang dipilih, termasuk saat aplikasi lama tidak dibuka. Ketuk untuk mengubah.</p>${r.map(x => `<button class="tx" data-a="ubahR" data-p="${x.id}"><span class="dotic ${x.g === 'masuk' ? 'masuk' : 'keluar'}">${icon(x.g === 'masuk' ? 'Lain masuk' : 'Catat')}</span><span class="tname">${esc(x.c)}<small>${x.aktif ? 'Tiap tgl ' + x.tgl + ', berikutnya ' + tglth(x.due) : 'Dijeda'}, ${esc(x.w)}</small></span><b class="${x.g === 'masuk' ? 'good' : ''}">${x.g === 'masuk' ? '+' : '-'}${rp(x.n)}</b></button>`).join('') || `<div class="empty-state">${emptySVG}<p>Belum ada transaksi berulang.</p></div>`}`) +
         `<details class="card" ${r.length ? '' : 'open'}><summary>Tambah transaksi berulang</summary><label for="rg">Jenis</label><select id="rg"><option value="bebas">Pengeluaran</option><option value="masuk">Pemasukan</option></select><label for="rc">Nama</label><input id="rc" maxlength="40" placeholder="Contoh: Gaji, Netflix, Cicilan motor"><label for="rn">Jumlah (Rp)</label>${amt('rn', '0')}<label for="rw">Dompet</label><select id="rw">${opts(WAL[0])}</select><label for="rt">Tanggal tiap bulan (1-31)</label><input id="rt" type="number" min="1" max="31" inputmode="numeric" placeholder="25"><button class="pri wide" data-a="buatR">Simpan</button></details>`;
       },
       Rencana() {
         return `<div class="seg">${['Tagihan', 'Goal', 'Rutin'].map(k => `<button data-a="rencana" data-r="${k}" class="${k === rencanaTab ? 'sel' : ''}">${k}</button>`).join('')}</div><div class="stack">${rencanaTab === 'Goal' ? V.Tabungan() : rencanaTab === 'Rutin' ? V.Rutin() : V.Tagihan()}</div>`;
       },
       Atur() {
-        const bisa = window.Android && window.Android.notifAktif;
-        return card('Tampilan', `<div class="seg">${[['terang', 'Terang'], ['gelap', 'Gelap']].map(([k, l]) => `<button data-a="tema" data-k="${k}" class="${(S.tema === 'gelap' ? 'gelap' : 'terang') === k ? 'sel' : ''}">${l}</button>`).join('')}</div>`) +
-        card('Pengingat tagihan', bisa ? `<p class="mut">Notifikasi tiap jam 8 malam: pengingat mencatat transaksi, dan tagihan yang 3 hari lagi, besok, hari ini, atau telat.</p>${row('Izin notifikasi', window.Android.notifAktif() ? 'Aktif' : 'Belum diizinkan', window.Android.notifAktif() ? 'good' : 'bad')}${row('Pengingat tagihan', S.notif === false ? 'Mati' : 'Nyala') + row('Pengingat catat', S.notifCatat === false ? 'Mati' : 'Nyala') + row('Rekap mingguan (Minggu malam)', S.notifMingguan === false ? 'Mati' : 'Nyala')}${window.Android.notifAktif() ? '<button class="wide" data-a="tesNotif">Kirim notifikasi percobaan</button>' : '<button class="pri wide" data-a="izin">Izinkan notifikasi</button>'}<button class="wide" data-a="notif">${S.notif === false ? 'Nyalakan pengingat tagihan' : 'Matikan pengingat tagihan'}</button><button class="wide" data-a="notifCatat">${S.notifCatat === false ? 'Nyalakan pengingat catat' : 'Matikan pengingat catat'}</button><button class="wide" data-a="notifMingguan">${S.notifMingguan === false ? 'Nyalakan rekap mingguan' : 'Matikan rekap mingguan'}</button>` : '<p class="mut">Notifikasi hanya jalan di aplikasi Android.</p>') +
-        card('Template cepat', S.templat.length ? S.templat.map(t => `<div class="row"><span>${esc(t.c)}<br><span class="mut">${t.g === 'masuk' ? 'Masuk' : 'Keluar'} ${rp(t.n)}, ${esc(t.w)}</span></span><button class="link bad" data-a="hapusTpl" data-p="${t.id}">Hapus</button></div>`).join('') : '<p class="mut" style="margin:0">Belum ada. Centang "Simpan jadi template cepat" saat mencatat, nanti muncul sebagai tombol di halaman Catat.</p>') +
-        card('Anggaran per kategori', `<p class="mut">Isi batas per bulan. Kosongkan kalau nggak mau dibatasi. Kamu diingatkan saat pemakaian lewat 80%.</p>${KAT.keluar.filter(k => k !== 'Lainnya').map(k => `<label for="ang-${k}">${k}</label>${amt('ang-' + k, '0', '', S.anggaran[k] || '')}`).join('')}<button class="pri wide" data-a="cfgAng">Simpan anggaran</button>`) +
-        card('Profil', `<label for="nm">Nama panggilan</label><input id="nm" maxlength="24" value="${esc(S.nama)}"><button class="wide" data-a="nama">Simpan nama</button>`) +
-        card('Dana Darurat', `<p class="mut">Atur target dan saran potongan (tidak otomatis memotong saldo, hanya sebagai pengingat di Beranda).</p><label for="dp">Saran Potongan (%)</label><input id="dp" type="number" min="0" max="100" value="${S.daruratPct}"><label for="dt">Target Dana Darurat (Rp)</label>${amt('dt', 'Target', '', S.daruratTarget)}<button class="wide" data-a="cfgDarurat">Simpan Pengaturan</button>`) +
-        card('Cek saldo asli', `<select id="cw" aria-label="Dompet">${opts(WAL[0])}</select>${amt('cn', 'Uang yang beneran ada (Rp)')}<button class="wide" data-a="cek">Cocokkan</button>`) +
-        card('Peringatan boros', `<label for="lm">Batas pengeluaran per bulan (0 = tanpa batas)</label>${amt('lm', '0', '', S.limit)}<button class="wide" data-a="cfg">Simpan</button>`) +
-        card('Kunci PIN', `<p class="mut">${S.pin ? 'PIN aktif. Aplikasi terkunci lagi kalau ditinggal lebih dari 30 detik.' : 'Kunci aplikasi dengan PIN. Tampilan di daftar aplikasi terakhir juga disembunyikan.'}</p>${S.pin ? '<label for="pl">PIN lama</label><input id="pl" type="password" inputmode="numeric" maxlength="6" autocomplete="off">' : ''}<label for="pb">${S.pin ? 'PIN baru (kosongkan untuk mematikan)' : 'PIN baru (4 sampai 6 angka)'}</label><input id="pb" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="pri wide" data-a="simpanPin">Simpan PIN</button>`) +
-        card('Cadangan data', `<p class="mut">Simpan teksnya di tempat aman, misalnya chat ke diri sendiri.</p><button class="pri wide" data-a="fileCadang">Simpan cadangan ke berkas</button><button class="wide" data-a="fileCsv">Ekspor transaksi (CSV untuk Excel)</button><button class="wide" data-a="salin">Salin cadangan sebagai teks</button>${S.cadang ? `<p class="mut">Terakhir dicadangkan ${tgl(S.cadang)}.</p>` : ''}<textarea id="bk" rows="3" aria-label="Isi cadangan" style="width:100%;margin-top:8px" readonly hidden></textarea><details><summary>Pulihkan dari cadangan</summary><p class="mut">Data yang sekarang akan diganti.</p>${pulih()}</details>`) +
-        card('Tentang', row('Aplikasi', 'Rekap Uang') + row('Dibuat oleh', 'rakitara')) +
-        card('Hapus data', `<p class="mut">Menghapus semua catatan, dompet, dan goal.</p><button class="wide" data-a="empty" style="color:var(--bad);border-color:var(--bad)">Hapus semua data</button>`);
+        const item = (s, ic, judul, nilai) => `<button class="item" data-a="atur" data-s="${s}"><span class="dotic">${icon(ic)}</span><span class="tname">${judul}<small>${nilai}</small></span>CHEV</button>`;
+        const ang = Object.keys(S.anggaran).length, bisa = !!(window.Android && window.Android.notifAktif), izin = bisa && window.Android.notifAktif();
+        const sw = (a, judul, ket, on) => `<button class="switch" data-a="${a}" role="switch" aria-checked="${on}"><span>${judul}<small>${ket}</small></span><i class="sw"></i></button>`;
+        if (!aturSub) return `<div class="group-title" style="margin-top:4px">Akun</div><div class="group">${item('profil', 'Profil', 'Profil', esc(S.nama) || 'Belum diisi')}${item('tampilan', 'Tampilan', 'Tampilan', S.tema === 'gelap' ? 'Gelap' : 'Terang')}${item('pin', 'PIN', 'Kunci PIN', S.pin ? 'Aktif' : 'Mati')}</div>
+        <div class="group-title">Keuangan</div><div class="group">${item('anggaran', 'Anggaran', 'Anggaran per kategori', ang ? ang + ' kategori dibatasi' : 'Belum diatur')}${item('batas', 'Batas', 'Batas pengeluaran bulanan', S.limit > 0 ? rp(S.limit) : 'Tanpa batas')}${item('darurat', 'Shield', 'Dana darurat', S.daruratTarget ? 'Target ' + rp(S.daruratTarget) : 'Target belum diisi')}${item('templat', 'Template', 'Template cepat', S.templat.length + ' tersimpan')}${item('cek', 'Cek', 'Cocokkan saldo', 'Samakan dengan uang yang ada')}</div>
+        <div class="group-title">Pengingat</div><div class="group">${item('notif', 'Notif', 'Notifikasi', bisa ? (izin ? 'Aktif' : 'Perlu izin') : 'Hanya di aplikasi Android')}</div>
+        <div class="group-title">Data</div><div class="group">${item('cadangan', 'Cadangan', 'Cadangan dan ekspor', S.cadang ? 'Terakhir ' + tgl(S.cadang) : 'Belum pernah')}${item('hapus', 'Hapus', 'Hapus semua data', 'Tidak bisa dibatalkan')}</div>
+        <p class="mut" style="text-align:center;margin:24px 0 0">Dompet Pintar versi 2.1<br>Dibuat oleh <b>rakitara</b></p>`.replace(/CHEV/g, '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>');
+        const kembali = '<button class="back" data-a="atur" data-s="">' + '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>' + 'Pengaturan</button>';
+        const isi = {
+          profil: () => card('', `<label for="nm">Nama panggilan</label><input id="nm" maxlength="24" value="${esc(S.nama)}" placeholder="Nama kamu"><button class="pri wide" data-a="nama">Simpan</button>`),
+          tampilan: () => card('', `<p class="mut">Pilih tampilan aplikasi. Tidak mengikuti pengaturan HP.</p><div class="seg dua">${[['terang', 'Terang'], ['gelap', 'Gelap']].map(([k, l]) => `<button data-a="tema" data-k="${k}" class="${(S.tema === 'gelap' ? 'gelap' : 'terang') === k ? 'sel' : ''}">${l}</button>`).join('')}</div>`),
+          pin: () => card('', `<p class="mut">${S.pin ? 'PIN aktif. Aplikasi terkunci lagi kalau ditinggal lebih dari 30 detik.' : 'Kunci aplikasi dengan PIN 4 sampai 6 angka. Tampilan di daftar aplikasi terakhir juga disembunyikan.'}</p>${S.pin ? '<label for="pl">PIN lama</label><input id="pl" type="password" inputmode="numeric" maxlength="6" autocomplete="off">' : ''}<label for="pb">${S.pin ? 'PIN baru (kosongkan untuk mematikan)' : 'PIN baru'}</label><input id="pb" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="pri wide" data-a="simpanPin">Simpan PIN</button>`),
+          anggaran: () => card('', `<p class="mut">Isi batas per bulan, kosongkan kalau tidak mau dibatasi. Kamu diingatkan saat pemakaian lewat 80%.</p>${KAT.keluar.filter(k => k !== 'Lainnya').map(k => `<label for="ang-${k}">${k}</label>${amt('ang-' + k, '0', '', S.anggaran[k] || '')}`).join('')}<button class="pri wide" data-a="cfgAng">Simpan anggaran</button>`),
+          batas: () => card('', `<p class="mut">Beranda menampilkan seberapa dekat pengeluaranmu dengan batas ini.</p><label for="lm">Batas per bulan (Rp)</label>${amt('lm', '0', '', S.limit)}<p class="mut" style="margin:6px 0 0">Isi 0 untuk tanpa batas.</p><button class="pri wide" data-a="cfg">Simpan</button>`),
+          darurat: () => card('', `<p class="mut">Dana darurat tidak otomatis memotong saldo. Ini hanya target dan saran di Beranda.</p><label for="dp">Saran sisihan dari pemasukan (%)</label><input id="dp" type="number" min="0" max="100" inputmode="numeric" value="${S.daruratPct}"><label for="dt">Target dana darurat (Rp)</label>${amt('dt', '0', '', S.daruratTarget)}<button class="pri wide" data-a="cfgDarurat">Simpan</button>`),
+          templat: () => card('', S.templat.length ? S.templat.map(t => `<div class="row"><span>${esc(t.c)}<br><span class="mut">${t.g === 'masuk' ? 'Masuk' : 'Keluar'} ${rp(t.n)}, ${esc(t.w)}</span></span><button class="link bad" data-a="hapusTpl" data-p="${t.id}">Hapus</button></div>`).join('') : `<div class="empty-state">${emptySVG}<p>Belum ada template. Nyalakan "Simpan jadi template cepat" saat mencatat, nanti jadi tombol di halaman Catat.</p></div>`),
+          cek: () => card('', `<p class="mut">Hitung uang yang benar-benar ada, selisihnya dicatat sebagai "Tidak tercatat".</p><label for="cw">Dompet</label><select id="cw">${opts(WAL[0])}</select><label for="cn">Uang yang ada sekarang (Rp)</label>${amt('cn', '0')}<button class="pri wide" data-a="cek">Cocokkan</button>`),
+          notif: () => bisa ? card('', (izin ? '' : `<p class="bad" style="margin-bottom:12px">Izin notifikasi belum diberikan, jadi pengingat tidak akan muncul.</p><button class="pri wide" data-a="izin" style="margin:0 0 8px">Izinkan notifikasi</button>`) + sw('notif', 'Tagihan', '3 hari sebelum, besok, hari H, dan saat telat', S.notif !== false) + sw('notifCatat', 'Pengingat mencatat', 'Tiap jam 8 malam, kecuali hari ini sudah ada catatan', S.notifCatat !== false) + sw('notifMingguan', 'Rekap mingguan', 'Tiap Minggu jam 8 malam', S.notifMingguan !== false) + (izin ? '<button class="wide" data-a="tesNotif">Kirim notifikasi percobaan</button>' : '')) : card('', '<p class="mut" style="margin:0">Notifikasi hanya tersedia di aplikasi Android.</p>'),
+          cadangan: () => card('', `<p class="mut">${S.cadang ? 'Terakhir dicadangkan ' + tgl(S.cadang) + '.' : 'Belum pernah dicadangkan.'} Berkas disimpan di folder Download.</p><button class="pri wide" data-a="fileCadang">Simpan cadangan ke berkas</button><button class="wide" data-a="fileCsv">Ekspor transaksi (CSV)</button><button class="wide" data-a="salin">Salin cadangan sebagai teks</button><textarea id="bk" rows="3" aria-label="Isi cadangan" style="width:100%;margin-top:12px" readonly hidden></textarea>`) + card('Pulihkan data', `<p class="mut">Data yang sekarang akan diganti.</p>${pulih()}`),
+          hapus: () => card('', `<p class="mut">Menghapus semua catatan, dompet, goal, dan pengaturan. Pastikan sudah ada cadangan.</p><button class="wide danger" data-a="empty">Hapus semua data</button>`)
+        }[aturSub];
+        return kembali + `<div class="stack" style="margin-top:12px">${(isi || (() => ''))()}</div>`;
       }
     };
 
@@ -1195,11 +1310,12 @@
       if (S.siap) save();
       const t = S.siap ? tab : 'Mulai', home = t === 'Beranda';
       $('view').innerHTML = V[t]();
-      $('title').textContent = !S.siap ? 'Selamat datang' : home ? salam() + (S.nama ? ', ' + S.nama : '') : t === 'Bulan' ? 'Laporan bulan' : t === 'Atur' ? 'Pengaturan' : t;
+      $('title').textContent = !S.siap ? 'Selamat datang' : home ? salam() + (S.nama ? ', ' + S.nama : '') : t === 'Bulan' ? 'Laporan bulan' : t === 'Atur' ? (aturSub ? ({ profil: 'Profil', tampilan: 'Tampilan', pin: 'Kunci PIN', anggaran: 'Anggaran', batas: 'Batas bulanan', darurat: 'Dana darurat', templat: 'Template cepat', cek: 'Cocokkan saldo', notif: 'Notifikasi', cadangan: 'Cadangan dan ekspor', hapus: 'Hapus data' })[aturSub] : 'Pengaturan') : t;
       $('date').textContent = !S.siap ? '' : home ? pesan() : tgl(today());
       $('nav').innerHTML = ['Beranda', 'Riwayat', 'Catat', 'Rencana', 'Dompet'].map(k => `<button data-a="tab" data-t="${k}" class="${k === tab ? 'sel' : ''} ${k === 'Catat' ? 'fab' : ''}">${icon(k)}<span>${k}</span></button>`).join('');
       $('gear').innerHTML = icon('Atur');
-      $('gear').hidden = $('nav').hidden = !S.siap;
+      $('gear').hidden = $('nav').hidden = document.querySelector('header').hidden = !S.siap;
+      document.body.classList.toggle('onb', !S.siap);
       $('gear').className = 'link';
       if (window.Android && window.Android.aman) window.Android.aman(!!S.pin);
       document.documentElement.dataset.theme = S.tema === 'gelap' ? 'dark' : 'light';
@@ -1269,6 +1385,11 @@
       if (a !== 'empty') sure = false;
 
       if (a === 'edit') return bukaUbah(+b.dataset.i);
+      if (a === 'bukaFilter') return bukaFilter();
+      if (a === 'tutupFilter' || a === 'terapkanFilter') { $('filter').classList.remove('show'); return draw(); }
+      if (a === 'lepasF') { ({ kat: () => { fKat = ''; }, wal: () => { fWal = ''; }, tgl: () => { fDari = fSampai = ''; } })[b.dataset.k](); return draw(); }
+      if (a === 'ubahR') return bukaUbahR(b.dataset.p);
+      if (a === 'simpanR') return simpanR();
       if (a === 'tutup') return tutupUbah();
       if (a === 'simpanUbah') return simpanUbah();
       if (a === 'del') {
@@ -1279,8 +1400,24 @@
       if (a === 'tesNotif') { window.Android.tesNotif(); return; }
 
       // Navigasi & Tab
-      if (a === 'tab') { tab = b.dataset.t; if (tab === 'Riwayat') { fDari = fSampai = fKat = fWal = ''; } scrollTo(0, 0); }
+      if (a === 'tab') { tab = b.dataset.t; if (tab === 'Atur') aturSub = ''; if (tab === 'Riwayat') { fDari = fSampai = fKat = fWal = ''; } scrollTo(0, 0); }
       else if (a === 'rencana') { rencanaTab = b.dataset.r; tab = 'Rencana'; scrollTo(0, 0); }
+      else if (a === 'obNext' || a === 'obSkip') {
+        const lewati = a === 'obSkip';
+        if (ob === 1) obNama = lewati ? '' : $('on').value.trim();
+        if (ob === 2) obSaldo = lewati ? 0 : angka('os');
+        if (ob === 3) {
+          obLimit = lewati ? 0 : angka('ol');
+          S.nama = obNama; S.awal[WAL[0]] = obSaldo; S.limit = obLimit; S.siap = true; tab = 'Beranda'; ob = 0;
+          draw(); return say('Siap. Yuk mulai catat.');
+        }
+        ob++; draw(); return fokusOb();
+      }
+      else if (a === 'obBack') { if (obPulih) obPulih = false; else ob = Math.max(0, ob - 1); draw(); return fokusOb(); }
+      else if (a === 'obRestore') { obPulih = true; }
+      else if (a === 'obChip') { $('ol').value = ribu(b.dataset.n); return; }
+      else if (a === 'pilihBerkas') { window.Android.pilihBerkas(); return; }
+      else if (a === 'atur') { tab = 'Atur'; aturSub = b.dataset.s || ''; scrollTo(0, 0); }
       else if (a === 'tema') { S.tema = b.dataset.k === 'gelap' ? 'gelap' : 'terang'; }
       else if (a === 'buatR') {
         n = num('rn'); if (n === null) return;
@@ -1291,8 +1428,8 @@
         S.ulang.push({ id: 'r' + S.next++, g: $('rg').value, c, n, w: $('rw').value, tgl: tg, due: dueFor(lewat ? addMonths(today().slice(0, 7) + '-01', 1).slice(0, 7) : today().slice(0, 7), tg), aktif: true });
         say('Tersimpan. Pertama kali dicatat ' + tglth(S.ulang.at(-1).due) + '.');
       }
-      else if (a === 'jedaR') { const r = S.ulang.find(x => x.id === b.dataset.p); if (r) { r.aktif = !r.aktif; say(r.aktif ? 'Dilanjutkan.' : 'Dijeda.'); } }
-      else if (a === 'hapusR') { const cadang = JSON.stringify(S); S.ulang = S.ulang.filter(x => x.id !== b.dataset.p); draw(); return say('Dihapus.', () => { S = JSON.parse(cadang); say('Dikembalikan.'); draw(); }); }
+      else if (a === 'jedaR') { tutupUbah(); const r = S.ulang.find(x => x.id === b.dataset.p); if (r) { r.aktif = !r.aktif; say(r.aktif ? 'Dilanjutkan.' : 'Dijeda.'); } }
+      else if (a === 'hapusR') { tutupUbah(); const cadang = JSON.stringify(S); S.ulang = S.ulang.filter(x => x.id !== b.dataset.p); draw(); return say('Dihapus.', () => { S = JSON.parse(cadang); say('Dikembalikan.'); draw(); }); }
       else if (a === 'tpl') {
         const t = S.templat.find(x => x.id === b.dataset.p); if (!t) return;
         const w = WAL.includes(t.w) ? t.w : WAL[0];
@@ -1323,7 +1460,7 @@
       else if (a === 'fileCsv') { simpanBerkas('rekap-transaksi-' + today() + '.csv', 'text/csv', csvIsi()); }
       else if (a === 'tempel') { $('rs').value = window.Android.tempel(); say($('rs').value ? 'Teks ditempel. Tekan Pulihkan data.' : 'Clipboard kosong.'); return; }
       else if (a === 'saring') saring = b.dataset.k;
-      else if (a === 'lepasFilter') { fDari = fSampai = fKat = fWal = ''; }
+      else if (a === 'lepasFilter') { fDari = fSampai = fKat = fWal = ''; $('filter').classList.remove('show'); }
       else if (a === 'notif') { S.notif = S.notif === false; say(S.notif ? 'Pengingat dinyalakan.' : 'Pengingat dimatikan.'); }
       else if (a === 'new') { kind = b.dataset.k; kat = null; tab = 'Catat'; scrollTo(0, 0); }
       else if (a === 'kat') { kat = b.dataset.k; document.querySelectorAll('.kats button').forEach(x => x.classList.toggle('sel', x === b)); $('ket-wrap').hidden = kat !== 'Lainnya'; if (kat === 'Lainnya') $('ket').focus(); return; }
@@ -1505,13 +1642,13 @@
         return;
       }
       else if (a === 'empty') { if (!sure) { sure = true; return say('Pencet sekali lagi untuk menghapus semua.'); } sure = false; S = kosong(); try { localStorage.removeItem(KEY); } catch (e) {} tab = 'Beranda'; day = today(); say('Semua data dihapus.'); }
-      else if (a === 'mulai') { const nama = $('on').value.trim(); if (!nama) return say('Isi nama panggilan dulu.'); S.nama = nama; S.awal.Cash = angka('os'); S.limit = angka('ol'); S.siap = true; tab = 'Beranda'; say('Siap. Yuk mulai catat.'); }
       else if (a === 'pulih') {
         let d; try { d = JSON.parse($('rs').value); } catch (e) {}
         let ok = false; try { ok = sah(d); } catch (e) {}
         if (!ok) return say('Teks cadangan tidak valid. Tempel seluruh isinya.');
         S = d; S.siap = true; S.demo = false; S.nama = String(S.nama || ''); S.limit = Number(S.limit) || 0; S.cfg = { hari: 7 }; S.tagihan ??= []; S.ulang ??= []; S.anggaran ??= {}; S.templat ??= []; S.daruratPct ??= 10; S.darurat ??= 0; S.daruratTarget ??= 0; S.tema = S.tema === 'gelap' ? 'gelap' : 'terang'; rapikanDarurat(); tab = 'Beranda'; say('Data dipulihkan.');
       }
+      if (['nama', 'cfgAng', 'cfg', 'cfgDarurat', 'simpanPin', 'cek'].includes(a)) aturSub = '';
       draw();
     });
 
@@ -1525,7 +1662,7 @@
 
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (S) {
-      S.siap ??= true; S.demo ??= true; S.nama ??= ''; S.limit ??= 0; S.tagihan ??= []; S.ulang ??= []; S.anggaran ??= {}; S.templat ??= []; S.daruratPct ??= 10; S.darurat ??= 0; S.daruratTarget ??= 0;
+      S.siap ??= true; S.demo = false; S.nama ??= ''; S.limit ??= 0; S.tagihan ??= []; S.ulang ??= []; S.anggaran ??= {}; S.templat ??= []; S.daruratPct ??= 10; S.darurat ??= 0; S.daruratTarget ??= 0;
     } else {
       S = kosong();
     }
@@ -1558,12 +1695,19 @@
       else if (e.target.closest('[data-p-tutup]') || e.target === $('pilih')) tutupPilih();
     });
 
+    const fokusOb = () => setTimeout(() => { const e = $('on') || $('os') || $('ol'); if (e && !S.siap) e.focus(); }, 80);
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && !S.siap && ['on', 'os', 'ol'].includes(e.target.id)) { e.preventDefault(); const n = document.querySelector('[data-a="obNext"]'); if (n) n.click(); } });
+    window.berkasDipilih = t => { const r = $('rs'); if (!r) return; r.value = t; say('Berkas dibaca. Tekan Pulihkan data.'); };
+
     // Dipanggil Android setelah izin notifikasi berubah
     window.segarkan = () => { if (tab === 'Atur') draw(); };
 
     // Dipanggil tombol kembali Android
     window.goBack = () => {
       if (!$('kunci').hidden) return false;
+      if ($('filter').classList.contains('show')) { $('filter').classList.remove('show'); return true; }
+      if (!S.siap && (ob > 0 || obPulih)) { if (obPulih) obPulih = false; else ob--; draw(); return true; }
+      if (S.siap && tab === 'Atur' && aturSub) { aturSub = ''; draw(); return true; }
       if ($('pilih').classList.contains('show')) { tutupPilih(); return true; }
       if ($('sheet').classList.contains('show')) { tutupUbah(); return true; }
       if ($('modal').classList.contains('show')) { closeModal(); return true; }
