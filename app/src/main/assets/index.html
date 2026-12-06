@@ -371,6 +371,7 @@
     label.cek { display: flex; align-items: center; gap: 10px; margin: 14px 0 4px; font-size: 13px; color: var(--fg); }
     label.cek input { width: 20px; height: 20px; min-height: 0; margin: 0; }
     .flow text { font-size: 11px; }
+  .ang { margin-bottom: 12px; }
   </style>
 </head>
 <body>
@@ -506,7 +507,7 @@
     // =========================================
     // 3. LOGIKA APLIKASI (SALDO & TRANSAKSI)
     // =========================================
-    const kosong = () => ({ siap: false, demo: false, next: 1, tx: [], arsip: {}, wal: ['Cash'], awal: { Cash: 0 }, nama: '', setor: [], limit: 0, cfg: { hari: 7 }, pos: [], tagihan: [], daruratPct: 10, darurat: 0, daruratW: {}, daruratTarget: 0, ulang: [] });
+    const kosong = () => ({ siap: false, demo: false, next: 1, tx: [], arsip: {}, wal: ['Cash'], awal: { Cash: 0 }, nama: '', setor: [], limit: 0, cfg: { hari: 7 }, pos: [], tagihan: [], daruratPct: 10, darurat: 0, daruratW: {}, daruratTarget: 0, ulang: [], anggaran: {} });
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
     
     const effect = (x, w) => x.g === 'pindah' ? (x.w === w ? -x.n : 0) + (x.to === w ? x.n : 0) : x.w !== w ? 0 : x.g === 'masuk' ? x.n : -x.n;
@@ -729,6 +730,12 @@
 
     const KAT = { keluar: ['Makan', 'Transport', 'Jajan', 'Pulsa', 'Kesehatan', 'Hiburan', 'Listrik', 'Cicilan', 'Lainnya'], masuk: ['Gaji', 'Usaha', 'Bonus', 'Lain masuk', 'Lainnya'] };
     let kat = null;
+    const pakaiBulan = c => sum(S.tx.filter(x => isOut(x) && x.c === c && x.d.startsWith(today().slice(0, 7))));
+    function pesanAnggaran(c) {
+      const b = S.anggaran[c]; if (!b) return '';
+      const u = pakaiBulan(c);
+      return u > b ? ' Anggaran ' + c + ' terlewat ' + rp(u - b) + '.' : u >= b * 0.8 ? ' Anggaran ' + c + ' sudah ' + Math.round(u / b * 100) + '%.' : '';
+    }
     let saring = 'semua', cari = '', tanggal = '', rencanaTab = 'Tagihan', ubahId = null, yakinHapus = false;
     function daftarRiwayat() {
       const q = cari.trim().toLowerCase();
@@ -795,7 +802,7 @@
     // Kirim daftar tagihan ke Android supaya bisa diingatkan walau aplikasi ditutup.
     const sinkronPengingat = () => {
       if (!window.Android || !window.Android.jadwal) return;
-      window.Android.jadwal(JSON.stringify(S.siap && S.notif !== false ? S.tagihan.filter(t => !t.lunas).map(t => ({ n: t.nama, d: t.due, t: t.target, k: Math.max(0, t.target - t.saved) })) : []));
+      window.Android.jadwal(JSON.stringify({ c: !!S.siap && S.notifCatat !== false, t: S.siap && S.notif !== false ? S.tagihan.filter(t => !t.lunas).map(t => ({ n: t.nama, d: t.due, t: t.target, k: Math.max(0, t.target - t.saved) })) : [] }));
     };
 
     // =========================================
@@ -859,6 +866,7 @@
         ${getInsight()}
         ${tempo.length ? card('', `<div class="head"><h2>Tagihan terdekat</h2><button class="link" data-a="rencana" data-r="Tagihan">Semua</button></div>${tempo.map(x => { const d = need(x).days; return `<div class="row"><span>${esc(x.nama)}<br><span class="mut">${tglth(x.due)}, ${rp(x.target)}</span></span><span class="pill ${d <= 0 ? 'bad' : d <= 3 ? 'warn' : ''}">${d < 0 ? 'Telat ' + -d + ' hari' : d === 0 ? 'Hari ini' : d + ' hari lagi'}</span></div>`; }).join('')}`) : ''}
         ${S.limit > 0 ? card('', `<div class="head"><h2>Batas bulan ini</h2><button class="link" data-a="tab" data-t="Atur">Ubah</button></div><div class="bar ${s.bulan > S.limit ? 'over' : ''}"><i style="width:${Math.min(100, s.bulan / S.limit * 100)}%"></i></div><div class="head mut" style="margin-bottom:0"><span>Terpakai ${rp(s.bulan)}</span><span>dari ${rp(S.limit)}</span></div>`) : ''}
+        ${(() => { const a = KAT.keluar.filter(k => S.anggaran[k] > 0); return a.length ? card('', `<div class="head"><h2>Anggaran bulan ini</h2><button class="link" data-a="tab" data-t="Atur">Atur</button></div>${a.map(k => { const u = pakaiBulan(k), b = S.anggaran[k]; return `<div class="ang"><div class="head" style="margin-bottom:4px"><span>${esc(k)}</span><span class="${u > b ? 'bad' : 'mut'}">${rp(u)} / ${rp(b)}</span></div>${bar(u, b)}</div>`; }).join('')}`) : ''; })()}
         ${card('', `<div class="head"><h2>Dana darurat</h2><button class="link" data-a="tab" data-t="Atur">Atur target</button></div>
           <div class="amount"><strong>${rp(S.darurat)}</strong><span class="mut">${target ? 'dari ' + rp(target) : 'target belum diisi'}</span></div>
           ${target ? `<div class="bar"><i style="width:${pctD}%"></i></div>` : ''}
@@ -968,7 +976,8 @@
       Atur() {
         const bisa = window.Android && window.Android.notifAktif;
         return card('Tampilan', `<div class="seg">${[['terang', 'Terang'], ['gelap', 'Gelap']].map(([k, l]) => `<button data-a="tema" data-k="${k}" class="${(S.tema === 'gelap' ? 'gelap' : 'terang') === k ? 'sel' : ''}">${l}</button>`).join('')}</div>`) +
-        card('Pengingat tagihan', bisa ? `<p class="mut">Notifikasi sekitar jam 9 pagi: 3 hari sebelum, 1 hari sebelum, di hari jatuh tempo, dan selama telat.</p>${row('Izin notifikasi', window.Android.notifAktif() ? 'Aktif' : 'Belum diizinkan', window.Android.notifAktif() ? 'good' : 'bad')}${row('Pengingat', S.notif === false ? 'Mati' : 'Nyala')}${window.Android.notifAktif() ? '<button class="wide" data-a="tesNotif">Kirim notifikasi percobaan</button>' : '<button class="pri wide" data-a="izin">Izinkan notifikasi</button>'}<button class="wide" data-a="notif">${S.notif === false ? 'Nyalakan pengingat' : 'Matikan pengingat'}</button>` : '<p class="mut">Notifikasi hanya jalan di aplikasi Android.</p>') +
+        card('Pengingat tagihan', bisa ? `<p class="mut">Notifikasi tiap jam 8 pagi: pengingat mencatat transaksi, dan tagihan yang 3 hari lagi, besok, hari ini, atau telat.</p>${row('Izin notifikasi', window.Android.notifAktif() ? 'Aktif' : 'Belum diizinkan', window.Android.notifAktif() ? 'good' : 'bad')}${row('Pengingat tagihan', S.notif === false ? 'Mati' : 'Nyala') + row('Pengingat catat', S.notifCatat === false ? 'Mati' : 'Nyala')}${window.Android.notifAktif() ? '<button class="wide" data-a="tesNotif">Kirim notifikasi percobaan</button>' : '<button class="pri wide" data-a="izin">Izinkan notifikasi</button>'}<button class="wide" data-a="notif">${S.notif === false ? 'Nyalakan pengingat tagihan' : 'Matikan pengingat tagihan'}</button><button class="wide" data-a="notifCatat">${S.notifCatat === false ? 'Nyalakan pengingat catat' : 'Matikan pengingat catat'}</button>` : '<p class="mut">Notifikasi hanya jalan di aplikasi Android.</p>') +
+        card('Anggaran per kategori', `<p class="mut">Isi batas per bulan. Kosongkan kalau nggak mau dibatasi. Kamu diingatkan saat pemakaian lewat 80%.</p>${KAT.keluar.filter(k => k !== 'Lainnya').map(k => `<label for="ang-${k}">${k}</label>${amt('ang-' + k, '0', '', S.anggaran[k] || '')}`).join('')}<button class="pri wide" data-a="cfgAng">Simpan anggaran</button>`) +
         card('Profil', `<label for="nm">Nama panggilan</label><input id="nm" maxlength="24" value="${esc(S.nama)}"><button class="wide" data-a="nama">Simpan nama</button>`) +
         card('Dana Darurat', `<p class="mut">Atur target dan saran potongan (tidak otomatis memotong saldo, hanya sebagai pengingat di Beranda).</p><label for="dp">Saran Potongan (%)</label><input id="dp" type="number" min="0" max="100" value="${S.daruratPct}"><label for="dt">Target Dana Darurat (Rp)</label>${amt('dt', 'Target', '', S.daruratTarget)}<button class="wide" data-a="cfgDarurat">Simpan Pengaturan</button>`) +
         card('Cek saldo asli', `<select id="cw" aria-label="Dompet">${opts(WAL[0])}</select>${amt('cn', 'Uang yang beneran ada (Rp)')}<button class="wide" data-a="cek">Cocokkan</button>`) +
@@ -1078,6 +1087,12 @@
       }
       else if (a === 'jedaR') { const r = S.ulang.find(x => x.id === b.dataset.p); if (r) { r.aktif = !r.aktif; say(r.aktif ? 'Dilanjutkan.' : 'Dijeda.'); } }
       else if (a === 'hapusR') { const cadang = JSON.stringify(S); S.ulang = S.ulang.filter(x => x.id !== b.dataset.p); draw(); return say('Dihapus.', () => { S = JSON.parse(cadang); say('Dikembalikan.'); draw(); }); }
+      else if (a === 'cfgAng') {
+        S.anggaran = {};
+        KAT.keluar.filter(k => k !== 'Lainnya').forEach(k => { const v = angka('ang-' + k); if (v > 0) S.anggaran[k] = v; });
+        say('Anggaran disimpan.');
+      }
+      else if (a === 'notifCatat') { S.notifCatat = S.notifCatat === false; say(S.notifCatat ? 'Pengingat catat dinyalakan.' : 'Pengingat catat dimatikan.'); }
       else if (a === 'saring') saring = b.dataset.k;
       else if (a === 'lepasTanggal') tanggal = '';
       else if (a === 'notif') { S.notif = S.notif === false; say(S.notif ? 'Pengingat dinyalakan.' : 'Pengingat dimatikan.'); }
@@ -1132,6 +1147,7 @@
           if (kurangSaldo(w, n)) return say(kurangSaldo(w, n));
         }
         
+        let cekAng = '';
         if (kind === 'pindah') { 
           const to = $('to').value; 
           if (to === w) return say('Dompet asal dan tujuan sama.'); 
@@ -1142,10 +1158,11 @@
           if (!c) return say('Tulis keterangannya.');
           const g = kind === 'masuk' ? 'masuk' : 'bebas';
           push({ d, c, n, g, w, note });
+          if (g === 'bebas') cekAng = c;
           if ($('ulang') && $('ulang').checked) { const tg = +d.slice(8); S.ulang.push({ id: 'r' + S.next++, g, c, n, w, tgl: tg, due: dueFor(addMonths(d.slice(0, 7) + '-01', 1).slice(0, 7), tg), aktif: true }); }
           kat = null; 
         }
-        const s = saran(); say(kind === 'keluar' && s.w.length ? 'Tersimpan. Awas: ' + s.w[0][1] + '.' : 'Tersimpan: ' + rp(n));
+        const s = saran(); say(kind === 'keluar' && s.w.length ? 'Tersimpan. Awas: ' + s.w[0][1] + '.' + pesanAnggaran(cekAng) : 'Tersimpan: ' + rp(n) + pesanAnggaran(cekAng));
         tab = 'Beranda';
       }
       
@@ -1263,7 +1280,7 @@
         let d; try { d = JSON.parse($('rs').value); } catch (e) {}
         let ok = false; try { ok = sah(d); } catch (e) {}
         if (!ok) return say('Teks cadangan tidak valid. Tempel seluruh isinya.');
-        S = d; S.siap = true; S.demo = false; S.nama = String(S.nama || ''); S.limit = Number(S.limit) || 0; S.cfg = { hari: 7 }; S.tagihan ??= []; S.ulang ??= []; S.daruratPct ??= 10; S.darurat ??= 0; S.daruratTarget ??= 0; S.tema = S.tema === 'gelap' ? 'gelap' : 'terang'; rapikanDarurat(); tab = 'Beranda'; say('Data dipulihkan.');
+        S = d; S.siap = true; S.demo = false; S.nama = String(S.nama || ''); S.limit = Number(S.limit) || 0; S.cfg = { hari: 7 }; S.tagihan ??= []; S.ulang ??= []; S.anggaran ??= {}; S.daruratPct ??= 10; S.darurat ??= 0; S.daruratTarget ??= 0; S.tema = S.tema === 'gelap' ? 'gelap' : 'terang'; rapikanDarurat(); tab = 'Beranda'; say('Data dipulihkan.');
       }
       draw();
     });
@@ -1273,12 +1290,12 @@
     // =========================================
     function sah(d) {
       const tg = s => /^\d{4}-\d\d-\d\d$/.test(s), n = v => Number.isFinite(v), id = s => /^[\w-]+$/.test(s);
-      return !!d && Array.isArray(d.wal) && d.wal.length > 0 && d.wal.every(w => typeof w === 'string' && w !== '__proto__' && n(d.awal?.[w])) && Array.isArray(d.tx) && d.tx.every(x => n(x.id) && n(x.n) && tg(x.d) && typeof x.c === 'string') && Array.isArray(d.pos) && d.pos.every(p => id(p.id) && typeof p.nama === 'string' && n(p.target) && p.target > 0 && n(p.saved) && n(p.ulang) && tg(p.due)) && (d.tagihan === undefined || (Array.isArray(d.tagihan) && d.tagihan.every(p => id(p.id) && typeof p.nama === 'string' && n(p.target) && p.target > 0 && n(p.saved) && n(p.ulang) && tg(p.due)))) && d.tx.every(x => (x.tempo === undefined || tg(x.tempo))) && (d.ulang === undefined || (Array.isArray(d.ulang) && d.ulang.every(r => id(r.id) && typeof r.c === 'string' && (r.g === 'masuk' || r.g === 'bebas') && n(r.n) && r.n > 0 && typeof r.w === 'string' && Number.isInteger(r.tgl) && r.tgl >= 1 && r.tgl <= 31 && tg(r.due)))) && Array.isArray(d.setor) && typeof d.arsip === 'object' && Object.entries(d.arsip).every(([k, v]) => /^\d{4}-\d\d$/.test(k) && n(v.masuk) && n(v.keluar)) && n(d.next) && (d.daruratW === undefined || Object.values(d.daruratW).every(v => n(v) && v >= 0));
+      return !!d && Array.isArray(d.wal) && d.wal.length > 0 && d.wal.every(w => typeof w === 'string' && w !== '__proto__' && n(d.awal?.[w])) && Array.isArray(d.tx) && d.tx.every(x => n(x.id) && n(x.n) && tg(x.d) && typeof x.c === 'string') && Array.isArray(d.pos) && d.pos.every(p => id(p.id) && typeof p.nama === 'string' && n(p.target) && p.target > 0 && n(p.saved) && n(p.ulang) && tg(p.due)) && (d.tagihan === undefined || (Array.isArray(d.tagihan) && d.tagihan.every(p => id(p.id) && typeof p.nama === 'string' && n(p.target) && p.target > 0 && n(p.saved) && n(p.ulang) && tg(p.due)))) && d.tx.every(x => (x.tempo === undefined || tg(x.tempo))) && (d.ulang === undefined || (Array.isArray(d.ulang) && d.ulang.every(r => id(r.id) && typeof r.c === 'string' && (r.g === 'masuk' || r.g === 'bebas') && n(r.n) && r.n > 0 && typeof r.w === 'string' && Number.isInteger(r.tgl) && r.tgl >= 1 && r.tgl <= 31 && tg(r.due)))) && (d.anggaran === undefined || (!!d.anggaran && typeof d.anggaran === 'object' && Object.values(d.anggaran).every(v => n(v) && v >= 0))) && Array.isArray(d.setor) && typeof d.arsip === 'object' && Object.entries(d.arsip).every(([k, v]) => /^\d{4}-\d\d$/.test(k) && n(v.masuk) && n(v.keluar)) && n(d.next) && (d.daruratW === undefined || Object.values(d.daruratW).every(v => n(v) && v >= 0));
     }
 
     try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
     if (S) {
-      S.siap ??= true; S.demo ??= true; S.nama ??= ''; S.limit ??= 0; S.tagihan ??= []; S.ulang ??= []; S.daruratPct ??= 10; S.darurat ??= 0; S.daruratTarget ??= 0;
+      S.siap ??= true; S.demo ??= true; S.nama ??= ''; S.limit ??= 0; S.tagihan ??= []; S.ulang ??= []; S.anggaran ??= {}; S.daruratPct ??= 10; S.darurat ??= 0; S.daruratTarget ??= 0;
     } else {
       S = kosong();
     }

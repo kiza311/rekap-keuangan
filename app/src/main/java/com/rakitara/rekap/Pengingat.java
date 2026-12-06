@@ -22,7 +22,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
-/** Pengingat tagihan: satu alarm harian sekitar jam 9 pagi, tanpa internet. */
+/** Pengingat harian: satu alarm sekitar jam 8 pagi, tanpa internet. */
 public class Pengingat extends BroadcastReceiver {
     private static final String KANAL = "tagihan";
     private static final String HARIAN = "com.rakitara.rekap.HARIAN";
@@ -39,13 +39,11 @@ public class Pengingat extends BroadcastReceiver {
         jadwalkan(c);
     }
 
-    /** Jam 9 berikutnya. Kalau hari ini sudah lewat dan belum terkirim, kirim sebentar lagi. */
+    /** Jam 8 pagi berikutnya. Kalau hari ini sudah lewat 08.00, jadwalkan besok. */
     static void jadwalkan(Context c) {
-        LocalDateTime sekarang = LocalDateTime.now();
-        LocalDateTime kapan = LocalDate.now().atTime(LocalTime.of(9, 0));
-        if (!sekarang.isBefore(kapan)) {
-            boolean sudah = LocalDate.now().toString().equals(prefs(c).getString("terkirim", ""));
-            kapan = sudah ? kapan.plusDays(1) : sekarang.plusMinutes(1);
+        LocalDateTime kapan = LocalDate.now().atTime(LocalTime.of(8, 0));
+        if (!LocalDateTime.now().isBefore(kapan)) {
+            kapan = kapan.plusDays(1);
         }
         long waktu = kapan.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
         PendingIntent pi = PendingIntent.getBroadcast(c, 0,
@@ -66,10 +64,11 @@ public class Pengingat extends BroadcastReceiver {
         if (!c.getSystemService(NotificationManager.class).areNotificationsEnabled()) {
             return;
         }
-        boolean terkirim = false;
         try {
-            JSONArray daftar = new JSONArray(prefs(c).getString("tagihan", "[]"));
-            for (int i = 0; i < daftar.length(); i++) {
+            String mentah = prefs(c).getString("tagihan", "{}");
+            JSONObject data = mentah.startsWith("[") ? new JSONObject().put("t", new JSONArray(mentah)) : new JSONObject(mentah);
+            JSONArray daftar = data.optJSONArray("t");
+            for (int i = 0; daftar != null && i < daftar.length(); i++) {
                 JSONObject t = daftar.getJSONObject(i);
                 long sisa = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(t.getString("d")));
                 if (sisa > 0 && sisa != 1 && sisa != 3) {
@@ -82,13 +81,12 @@ public class Pengingat extends BroadcastReceiver {
                 long kurang = t.getLong("k");
                 String isi = rp(t.getLong("t")) + (kurang > 0 ? ", dana kurang " + rp(kurang) : ", dana sudah siap");
                 tampilkan(c, i + 1, t.getString("n") + " " + kapan, isi);
-                terkirim = true;
+            }
+            if (data.optBoolean("c", false)) {
+                tampilkan(c, 1000, "Sudah catat keuangan kemarin?", "Catat sekarang biar pengeluaranmu nggak ada yang terlewat.");
             }
         } catch (JSONException | java.time.format.DateTimeParseException e) {
             android.util.Log.w("Pengingat", "Daftar tagihan tidak terbaca", e);
-        }
-        if (terkirim) {
-            prefs(c).edit().putString("terkirim", LocalDate.now().toString()).apply();
         }
     }
 
