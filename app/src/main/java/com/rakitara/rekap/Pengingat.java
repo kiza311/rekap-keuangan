@@ -80,6 +80,12 @@ public class Pengingat extends BroadcastReceiver {
                         : sisa == 1 ? "jatuh tempo besok"
                         : "jatuh tempo " + sisa + " hari lagi";
                 long kurang = t.getLong("k");
+                String jenis = t.optString("u", "");
+                if (!jenis.isEmpty()) {
+                    String judul = ("hutang".equals(jenis) ? "Hutang ke " : "Piutang dari ") + t.getString("n") + " " + kapan;
+                    tampilkan(c, i + 1, judul, "Sisa " + rp(kurang) + " dari " + rp(t.getLong("t")) + ".");
+                    continue;
+                }
                 String isi = rp(t.getLong("t")) + (kurang > 0 ? ", dana kurang " + rp(kurang) : ", dana sudah siap");
                 tampilkan(c, i + 1, t.getString("n") + " " + kapan, isi);
             }
