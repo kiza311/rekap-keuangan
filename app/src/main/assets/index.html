@@ -1516,10 +1516,11 @@
         return card('Simulasi tabungan', `${S.pos.length ? `<div class="cap">Isi dari goal</div><div class="chips">${S.pos.slice(0, 4).map(g => `<button data-a="simGoal" data-p="${g.id}">${esc(g.nama)}</button>`).join('')}</div>` : ''}<label for="sm-t">Target (Rp)</label>${amt('sm-t', '10.000.000')}<label for="sm-s">Sudah terkumpul (Rp)</label>${amt('sm-s', '0')}<label for="sm-p">Nabung per bulan (Rp)</label>${amt('sm-p', '500.000')}<div class="fbox"><div><label for="sm-n">Target dalam (bulan)</label><input id="sm-n" inputmode="numeric" placeholder="12"></div><div><label for="sm-r">Imbal hasil per tahun (%)</label><input id="sm-r" inputmode="decimal" placeholder="0"></div></div><div id="sm-out" class="sim-out"></div>`);
       },
       Dompet() {
-        return `<section class="hero"><span class="lbl">Total di ${WAL.length} dompet</span><strong>${rp(total())}</strong></section>` +
-        WAL.map((w, i) => card('', `<div class="wallet"><span class="dotic">${icon('Dompet')}</span><span class="tname">${esc(w)}<small>${daruratDi(w) ? 'Dana darurat ' + rp(daruratDi(w)) : 'Tidak ada dana darurat'}</small></span><b class="${saldo(w) < 0 ? 'bad' : ''}">${rp(saldo(w))}</b></div>
+        return `<section class="hero"><span class="lbl">Saldo utuh di ${WAL.length} dompet</span><strong>${rp(total())}</strong><div class="trio"><div><span>Disisihkan</span><b>${rp(S.darurat + locked() + totalTagihan())}</b></div><div><span>Bebas dipakai</span><b class="${danaBersih() < 0 ? 'peringatan' : ''}">${rp(danaBersih())}</b></div></div></section>` +
+        WAL.map((w, i) => card('', `<div class="wallet"><span class="dotic">${icon('Dompet')}</span><span class="tname">${esc(w)}<small>Dana darurat ${rp(daruratDi(w))}<br>Bebas dipakai ${rp(Math.max(0, bebasDi(w)))}</small></span><b class="${saldo(w) < 0 ? 'bad' : ''}">${rp(saldo(w))}</b></div>
           <details><summary>Ubah atau hapus</summary><label for="en-${i}">Nama dompet</label><input id="en-${i}" maxlength="24" value="${esc(w)}"><label for="es-${i}">Saldo sekarang (Rp)</label>${amt('es-' + i, '0', '', Math.max(0, saldo(w)))}
           <button class="pri wide" data-a="editw" data-i="${i}">Simpan perubahan</button>${WAL.length > 1 ? `<button class="wide danger" data-a="hapusw" data-i="${i}">Hapus dompet</button>` : ''}</details>`)).join('') +
+        card('Rincian disisihkan', row('Dana darurat', rp(S.darurat)) + row('Goal', rp(locked())) + row('Tagihan', rp(totalTagihan())) + row('Total disisihkan', rp(S.darurat + locked() + totalTagihan())) + `<p class="mut" style="margin:12px 0 0;font-size:12px">Dana darurat terkunci di dompetnya. Goal dan tagihan disisihkan dari total semua dompet, bukan dari satu dompet.</p>`) +
         card('Tambah dompet', `<label for="wn">Nama dompet</label><input id="wn" maxlength="24" placeholder="Contoh: BCA, SeaBank, ShopeePay"><label for="ws">Saldo sekarang (Rp)</label>${amt('ws', '0')}<button class="pri wide" data-a="addw">Tambah dompet</button>`);
       },
       Riwayat() {
@@ -1637,7 +1638,11 @@
     // =========================================
     function isiSaldo() {
       const w = $('w'), n = $('n') ? angka('n') : 0; if (!w || !$('sa-w')) return;
-      const t = $('to'), tulis = (el, id, dompet, delta) => { const s = saldo(dompet), el2 = $(id); el2.innerHTML = 'Saldo ' + rp(s) + (n > 0 ? '<em>Jadi ' + rp(s + delta) + '</em>' : '<em>&nbsp;</em>'); el2.classList.toggle('bad', s + delta < 0); };
+      const t = $('to'), tulis = (el, id, dompet, delta) => {
+        const s = saldo(dompet), d = daruratDi(dompet), el2 = $(id);
+        el2.innerHTML = 'Saldo ' + rp(s) + (d ? '<em>Bisa dipakai ' + rp(Math.max(0, bebasDi(dompet))) + '</em>' : '') + (n > 0 ? '<em>Jadi ' + rp(s + delta) + '</em>' : '') + (!d && !(n > 0) ? '<em>&nbsp;</em>' : '');
+        el2.classList.toggle('bad', s + delta < 0 || (delta < 0 && -delta > bebasDi(dompet)));
+      };
       tulis(w, 'sa-w', w.value, kind === 'masuk' ? n : -n);
       if (t && $('sa-to')) tulis(t, 'sa-to', t.value, w.value === t.value ? 0 : n);
     }
@@ -1725,6 +1730,8 @@
     });
 
     document.addEventListener('change', e => { const t = e.target.dataset && e.target.dataset.tog; if (t && $(t)) $(t).hidden = !e.target.checked; });
+
+    document.addEventListener('change', e => { if (['w', 'to'].includes(e.target.id)) isiSaldo(); });
 
     document.addEventListener('click', e => {
       const b = e.target.closest('button[data-a]');
