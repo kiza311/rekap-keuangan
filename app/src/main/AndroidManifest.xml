@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Internet hanya dipakai meminta harga Bitcoin dari Indodax (opsional). Data keuangan tidak pernah dikirim keluar dari HP. -->
+<!-- Sengaja tanpa izin internet: data tidak pernah keluar dari HP. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 

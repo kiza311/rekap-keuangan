@@ -28,8 +28,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 import org.json.JSONObject;
@@ -128,47 +126,6 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
-        /** Ambil harga Bitcoin dari Indodax. Hanya satu alamat yang diizinkan, tidak ada data pengguna yang dikirim. */
-        @JavascriptInterface
-        public void ambil(final String url, final String id) {
-            if (!"https://indodax.com/api/ticker/btcidr".equals(url) || !"btc".equals(id)) {
-                return;
-            }
-            new Thread(() -> {
-                int kode = 0;
-                String isi = "";
-                HttpURLConnection c = null;
-                try {
-                    c = (HttpURLConnection) new URL(url).openConnection();
-                    c.setConnectTimeout(8000);
-                    c.setReadTimeout(8000);
-                    c.setRequestProperty("Accept", "application/json");
-                    kode = c.getResponseCode();
-                    if (kode == 200) {
-                        try (InputStream in = c.getInputStream()) {
-                            ByteArrayOutputStream out = new ByteArrayOutputStream();
-                            byte[] buf = new byte[4096];
-                            int n;
-                            while ((n = in.read(buf)) > 0 && out.size() < 65536) {
-                                out.write(buf, 0, n);
-                            }
-                            isi = out.toString("UTF-8");
-                        }
-                    }
-                } catch (Exception e) {
-                    kode = 0;
-                } finally {
-                    if (c != null) {
-                        c.disconnect();
-                    }
-                }
-                final int k = kode;
-                final String s = isi;
-                runOnUiThread(() -> web.evaluateJavascript("window.hargaTiba && window.hargaTiba("
-                        + JSONObject.quote(id) + "," + k + "," + JSONObject.quote(s) + ")", null));
-            }).start();
-        }
-
         /** Getaran halus saat transaksi tersimpan, mengikuti pengaturan getar HP. */
         @JavascriptInterface
         public void getar() {
