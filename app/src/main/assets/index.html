@@ -772,6 +772,22 @@
       if (!S.daruratW) S.daruratW = S.darurat > 0 ? { [S.wal[0]]: S.darurat } : {};
       hitungDarurat();
     }
+    function setorKe(p, n, src) {
+      const home = walP(p), e = kurangSaldo(src, n); if (e) return e;
+      if (src !== home) push({ d: today(), c: 'Pindah saldo', n, g: 'pindah', w: src, to: home, note: 'Setor ke ' + p.nama });
+      stash(p, n); return '';
+    }
+    function ambilDari(p, n, dest) {
+      const home = walP(p); if (n > p.saved) return 'Melebihi isi ' + p.nama + ' (' + rp(p.saved) + ').';
+      const e = kurangSaldo(home, n, n); if (e) return e;
+      if (dest !== home) push({ d: today(), c: 'Pindah saldo', n, g: 'pindah', w: home, to: dest, note: 'Ambil dari ' + p.nama });
+      stash(p, -n); return '';
+    }
+    function pindahTabungan(p, wb) {
+      const lama = walP(p); if (wb === lama) return '';
+      if (p.saved > 0) { const e = kurangSaldo(lama, p.saved, p.saved); if (e) return e; push({ d: today(), c: 'Pindah saldo', n: p.saved, g: 'pindah', w: lama, to: wb, note: 'Pindah dompet ' + p.nama }); }
+      p.w = wb; return '';
+    }
     const kurangSaldo = (w, n, bonus = 0) => n <= bebasDi(w) + bonus ? '' : n <= saldo(w) + bonus ? 'Saldo bebas di ' + w + ' cuma ' + rp(Math.max(0, bebasDi(w) + bonus)) + '. Sisanya disisihkan untuk dana darurat, goal, atau tagihan.' : 'Saldo dompet ' + w + ' nggak cukup.';
     const isOut = x => x.g !== 'masuk' && x.g !== 'pindah';
     
@@ -1568,12 +1584,12 @@
             <div class="amount"><strong>${rp(p.saved)}</strong><span class="mut">dari ${rp(p.target)}</span></div>
             <div class="bar"><i style="width:${pct}%"></i></div>
             <div class="head mut"><span>${pct}% terkumpul</span><span>Kurang ${rp(Math.max(0, p.target - p.saved))}</span></div>
-            <div class="stats"><div><span>Dompet</span><b>${esc(p.w || 'Cash')}</b></div><div><span>Per hari</span><b>${rp(q.harian)}</b></div><div><span>Tenggat</span><b>${tglth(p.due)}</b></div></div>
+            <div class="stats"><div><span>Disimpan di</span><b>${esc(walP(p))}</b></div><div><span>Per hari</span><b>${rp(q.harian)}</b></div><div><span>Tenggat</span><b>${tglth(p.due)}</b></div></div>
             ${teksPintar(p)}
             <label for="a-${p.id}">Jumlah</label>${amt('a-' + p.id, 'Ketik nominal (Rp)')}
             <div class="three"><button class="pri" data-a="in" data-p="${p.id}">Setor</button><button data-a="out" data-p="${p.id}">Ambil</button><button data-a="bayar" data-p="${p.id}">Bayar</button></div>
-            <label for="w-${p.id}">Bayar dari dompet</label><select id="w-${p.id}">${opts(p.w || WAL[0])}</select><details><summary>Simulasi setoran per bulan</summary><label for="sim-${p.id}">Kalau menabung per bulan (Rp)</label>${amt('sim-' + p.id, '500.000')}<p id="simout-${p.id}" class="mut" style="margin:10px 0 0">Isi nominalnya untuk melihat perkiraan tanggal tercapai.</p></details>
-            <details><summary>Ubah atau hapus goal</summary><label for="nama-${p.id}">Nama</label><input id="nama-${p.id}" maxlength="30" value="${esc(p.nama)}"><label for="t-${p.id}">Target</label>${amt('t-' + p.id, 'Target', '', p.target)}<label for="d-${p.id}">Tenggat</label><input id="d-${p.id}" type="date" value="${p.due}"><button class="pri wide" data-a="ubah" data-p="${p.id}">Simpan perubahan</button> <button class="link bad" data-a="hapusp" data-p="${p.id}">Hapus goal</button></details>
+            <label for="w-${p.id}">Dompet untuk setor, ambil, dan bayar</label><select id="w-${p.id}">${opts(walP(p))}</select><details><summary>Simulasi setoran per bulan</summary><label for="sim-${p.id}">Kalau menabung per bulan (Rp)</label>${amt('sim-' + p.id, '500.000')}<p id="simout-${p.id}" class="mut" style="margin:10px 0 0">Isi nominalnya untuk melihat perkiraan tanggal tercapai.</p></details>
+            <details><summary>Ubah atau hapus goal</summary><label for="nama-${p.id}">Nama</label><input id="nama-${p.id}" maxlength="30" value="${esc(p.nama)}"><label for="t-${p.id}">Target</label>${amt('t-' + p.id, 'Target', '', p.target)}<label for="d-${p.id}">Tenggat</label><input id="d-${p.id}" type="date" value="${p.due}"><label for="uw-${p.id}">Disimpan di dompet</label><select id="uw-${p.id}">${opts(walP(p))}</select><button class="pri wide" data-a="ubah" data-p="${p.id}">Simpan perubahan</button> <button class="link bad" data-a="hapusp" data-p="${p.id}">Hapus goal</button></details>
           </article>`;
         };
         return kartuKemampuan() + `<section class="hero" style="margin-bottom:12px"><span class="lbl">Terkumpul untuk semua goal</span><strong>${rp(saved)}</strong><div class="bar"><i style="width:${target ? Math.min(100, saved / target * 100) : 0}%"></i></div><span class="lbl">dari ${rp(target)}</span></section>` +
@@ -1591,10 +1607,10 @@
             <div class="amount"><strong>${rp(p.saved)}</strong><span class="mut">dari ${rp(p.target)}</span></div>
             <div class="bar"><i style="width:${pct}%"></i></div>
             <div class="head mut"><span>${pct}% terkumpul</span><span>Kurang ${rp(Math.max(0, p.target - p.saved))}</span></div>
-            <div class="stats"><div><span>Dompet</span><b>${esc(p.w || 'Cash')}</b></div><div><span>Per hari</span><b>${rp(q.harian)}</b></div><div><span>Tenggat</span><b>${tglth(p.due)}</b></div></div>
+            <div class="stats"><div><span>Disimpan di</span><b>${esc(walP(p))}</b></div><div><span>Per hari</span><b>${rp(q.harian)}</b></div><div><span>Tenggat</span><b>${tglth(p.due)}</b></div></div>
             <label for="a-${p.id}">Jumlah</label>${amt('a-' + p.id, 'Ketik nominal (Rp)')}
             <div class="three"><button class="pri" data-a="inT" data-p="${p.id}">Setor</button><button data-a="outT" data-p="${p.id}">Ambil</button><button data-a="bayarT" data-p="${p.id}">Bayar</button></div>
-            <label for="w-${p.id}">Bayar dari dompet</label><select id="w-${p.id}">${opts(p.w || WAL[0])}</select><details><summary>Ubah atau hapus tagihan</summary><label for="nama-${p.id}">Nama</label><input id="nama-${p.id}" maxlength="30" value="${esc(p.nama)}"><label for="t-${p.id}">Target</label>${amt('t-' + p.id, 'Target', '', p.target)}<label for="d-${p.id}">Tenggat</label><input id="d-${p.id}" type="date" value="${p.due}"><button class="pri wide" data-a="ubahT" data-p="${p.id}">Simpan perubahan</button> <button class="link bad" data-a="hapusT" data-p="${p.id}">Hapus tagihan</button></details>
+            <label for="w-${p.id}">Dompet untuk setor, ambil, dan bayar</label><select id="w-${p.id}">${opts(walP(p))}</select><details><summary>Ubah atau hapus tagihan</summary><label for="nama-${p.id}">Nama</label><input id="nama-${p.id}" maxlength="30" value="${esc(p.nama)}"><label for="t-${p.id}">Target</label>${amt('t-' + p.id, 'Target', '', p.target)}<label for="d-${p.id}">Tenggat</label><input id="d-${p.id}" type="date" value="${p.due}"><label for="uw-${p.id}">Disimpan di dompet</label><select id="uw-${p.id}">${opts(walP(p))}</select><button class="pri wide" data-a="ubahT" data-p="${p.id}">Simpan perubahan</button> <button class="link bad" data-a="hapusT" data-p="${p.id}">Hapus tagihan</button></details>
           </article>`;
         };
         return `<section class="hero" style="margin-bottom:12px"><span class="lbl">Terkumpul untuk tagihan</span><strong>${rp(saved)}</strong><div class="bar"><i style="width:${target ? Math.min(100, saved / target * 100) : 0}%"></i></div><span class="lbl">dari ${rp(target)}</span></section>` +
@@ -1941,11 +1957,11 @@
         n = inputVal || quickVal;
         
         if (!n) return say('Isi nominal atau pastikan saldo cukup.'); 
-        if (a === 'in' && n > bebasDi(walP(p))) return say('Saldo bebas di ' + walP(p) + ' cuma ' + rp(Math.max(0, bebasDi(walP(p)))) + '. Sisanya sudah disisihkan.'); 
         if (a === 'out' && n > p.saved) return say('Melebihi isi pos.'); 
         
-        const sebelum = p.saved; stash(p, a === 'in' ? n : -n); if (a === 'in' && sebelum < p.target && p.saved >= p.target) selebrasi('Goal tercapai: ' + p.nama); 
-        say(a === 'in' ? 'Disetor: ' + rp(n) : 'Diambil: ' + rp(n)); 
+        const wd = $('w-' + p.id).value, home = walP(p), sebelum = p.saved, err = a === 'in' ? setorKe(p, n, wd) : ambilDari(p, n, wd); if (err) return say(err);
+        if (a === 'in' && sebelum < p.target && p.saved >= p.target) selebrasi('Goal tercapai: ' + p.nama);
+        say(a === 'in' ? 'Disetor ' + rp(n) + (wd !== home ? ', dipindah dari ' + wd + ' ke ' + home : '') : 'Diambil ' + rp(n) + (wd !== home ? ' ke ' + wd : ', jadi saldo bebas di ' + home));
       }
       else if (a === 'bayar') {
         n = num('a-' + p.id); if (!n) return;
@@ -1955,7 +1971,7 @@
         if (n > dari) push({ d: today(), c: p.nama, n: n - dari, g: 'operasional', w, note: 'di luar tabungan' });
         if (p.ulang) p.due = addMonths(today(), p.ulang); say('Dibayar ' + rp(n) + (p.ulang ? '. Berikutnya ' + tgl(p.due) : ''));
       }
-      else if (a === 'ubah') { n = num('t-' + p.id); const nm = $('nama-' + p.id).value.trim(); if (!nm) return say('Nama belum diisi.'); if (!n || !$('d-' + p.id).value) return say('Isi target dan jadwal.'); const wb = $('w-' + p.id).value; if (wb !== walP(p) && p.saved > bebasDi(wb)) return say('Saldo bebas di ' + wb + ' cuma ' + rp(Math.max(0, bebasDi(wb))) + ', belum cukup menampung tabungan ' + rp(p.saved) + '.'); p.nama = nm; p.target = n; p.due = $('d-' + p.id).value; p.w = wb; say('Pos diubah.'); }
+      else if (a === 'ubah') { n = num('t-' + p.id); const nm = $('nama-' + p.id).value.trim(); if (!nm) return say('Nama belum diisi.'); if (!n || !$('d-' + p.id).value) return say('Isi target dan jadwal.'); const errW = pindahTabungan(p, $('uw-' + p.id).value); if (errW) return say(errW); p.nama = nm; p.target = n; p.due = $('d-' + p.id).value; say('Pos diubah.'); }
       else if (a === 'baru') {
         n = num('pt'); if (n === null) return;
         const nama = $('pn').value.trim(), r = angka('pr'); let due = $('pd').value;
@@ -1964,7 +1980,7 @@
         if (!due || due <= today()) return say('Isi tanggal atau kesanggupan setor.');
         S.pos.push({ id: 'p' + S.next++, nama, target: n, due, ulang: 0, saved: 0, w: $('pw').value }); say('Goal ' + nama + ' disimpan.');
       }
-      else if (a === 'hapusp') { S.pos = S.pos.filter(x => x !== p); S.setor = S.setor.filter(x => x.p !== p.id); say('Goal dihapus.'); }
+      else if (a === 'hapusp') { S.pos = S.pos.filter(x => x !== p); S.setor = S.setor.filter(x => x.p !== p.id); say('Goal dihapus.' + (p.saved ? ' ' + rp(p.saved) + ' kembali jadi saldo bebas di ' + walP(p) + '.' : '')); }
       else if (a === 'buat') { rencanaTab = 'Goal'; tab = 'Rencana'; draw(); $('baru').open = true; $('baru').scrollIntoView(); return; }
       
       // Aksi Tagihan (FIX BUG: Ambil nominal dari tombol atau input)
@@ -1974,11 +1990,11 @@
         n = inputVal || quickVal;
         
         if (!n) return say('Isi nominal atau pastikan saldo cukup.'); 
-        if (a === 'inT' && n > bebasDi(walP(pT))) return say('Saldo bebas di ' + walP(pT) + ' cuma ' + rp(Math.max(0, bebasDi(walP(pT)))) + '. Sisanya sudah disisihkan.'); 
         if (a === 'outT' && n > pT.saved) return say('Melebihi isi pos.'); 
         
-        const sebelumT = pT.saved; stash(pT, a === 'inT' ? n : -n); if (a === 'inT' && sebelumT < pT.target && pT.saved >= pT.target) selebrasi('Dana siap: ' + pT.nama); 
-        say(a === 'inT' ? 'Disetor: ' + rp(n) : 'Diambil: ' + rp(n)); 
+        const wd = $('w-' + pT.id).value, home = walP(pT), sebelumT = pT.saved, err = a === 'inT' ? setorKe(pT, n, wd) : ambilDari(pT, n, wd); if (err) return say(err);
+        if (a === 'inT' && sebelumT < pT.target && pT.saved >= pT.target) selebrasi('Dana siap: ' + pT.nama);
+        say(a === 'inT' ? 'Disetor ' + rp(n) + (wd !== home ? ', dipindah dari ' + wd + ' ke ' + home : '') : 'Diambil ' + rp(n) + (wd !== home ? ' ke ' + wd : ', jadi saldo bebas di ' + home));
       }
       else if (a === 'bayarT') {
         n = num('a-' + pT.id); if (!n) return;
@@ -1989,7 +2005,7 @@
         pT.dibayar = (pT.dibayar || 0) + n; pT.lunas = !pT.ulang && pT.dibayar >= pT.target; if (pT.lunas) selebrasi('Lunas: ' + pT.nama); else getar();
         if (pT.ulang) pT.due = addMonths(today(), pT.ulang); say('Dibayar ' + rp(n) + (pT.ulang ? '. Berikutnya ' + tgl(pT.due) : ''));
       }
-      else if (a === 'ubahT') { n = num('t-' + pT.id); const nm = $('nama-' + pT.id).value.trim(); if (!nm) return say('Nama belum diisi.'); if (!n || !$('d-' + pT.id).value) return say('Isi target dan jadwal.'); if ($('d-' + pT.id).value !== pT.due || n !== pT.target) { pT.lunas = false; pT.dibayar = 0; } const wb = $('w-' + pT.id).value; if (wb !== walP(pT) && pT.saved > bebasDi(wb)) return say('Saldo bebas di ' + wb + ' cuma ' + rp(Math.max(0, bebasDi(wb))) + ', belum cukup menampung tabungan ' + rp(pT.saved) + '.'); pT.nama = nm; pT.target = n; pT.due = $('d-' + pT.id).value; pT.w = wb; say('Tagihan diubah.'); }
+      else if (a === 'ubahT') { n = num('t-' + pT.id); const nm = $('nama-' + pT.id).value.trim(); if (!nm) return say('Nama belum diisi.'); if (!n || !$('d-' + pT.id).value) return say('Isi target dan jadwal.'); if ($('d-' + pT.id).value !== pT.due || n !== pT.target) { pT.lunas = false; pT.dibayar = 0; } const errW = pindahTabungan(pT, $('uw-' + pT.id).value); if (errW) return say(errW); pT.nama = nm; pT.target = n; pT.due = $('d-' + pT.id).value; say('Tagihan diubah.'); }
       else if (a === 'buatT') {
         n = num('ptT'); if (n === null) return;
         const nama = $('pnT').value.trim(); let due = $('pdT').value;
@@ -1997,7 +2013,7 @@
         if (!due || due < today()) return say('Isi tanggal jatuh tempo.');
         S.tagihan.push({ id: 't' + S.next++, nama, target: n, due, ulang: Math.max(0, angka('puT')), saved: 0, w: $('pwT').value }); say('Tagihan ' + nama + ' disimpan.'); if (window.Android && window.Android.notifAktif && !window.Android.notifAktif()) window.Android.izinNotif();
       }
-      else if (a === 'hapusT') { S.tagihan = S.tagihan.filter(x => x !== pT); S.setor = S.setor.filter(x => x.p !== pT.id); say('Tagihan dihapus.'); }
+      else if (a === 'hapusT') { S.tagihan = S.tagihan.filter(x => x !== pT); S.setor = S.setor.filter(x => x.p !== pT.id); say('Tagihan dihapus.' + (pT.saved ? ' ' + rp(pT.saved) + ' kembali jadi saldo bebas di ' + walP(pT) + '.' : '')); }
       else if (a === 'buattagihan') { rencanaTab = 'Tagihan'; tab = 'Rencana'; draw(); $('baruT').open = true; $('baruT').scrollIntoView(); return; }
       
       // Pengaturan & Lainnya
