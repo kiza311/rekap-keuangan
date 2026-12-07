@@ -16,6 +16,7 @@ import android.os.Environment;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.WindowManager;
@@ -126,6 +127,35 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Simpan gambar atau PDF laporan ke folder Download (Android 10 ke atas). */
+        @JavascriptInterface
+        public boolean simpanBiner(String nama, String mime, String b64) {
+            if (Build.VERSION.SDK_INT < 29 || !nama.matches("[A-Za-z0-9._-]{1,60}")
+                    || !(mime.equals("image/png") || mime.equals("application/pdf"))) {
+                return false;
+            }
+            try {
+                byte[] data = Base64.decode(b64, Base64.DEFAULT);
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, nama);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) {
+                    return false;
+                }
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) {
+                        return false;
+                    }
+                    out.write(data);
+                }
+                return true;
+            } catch (IOException | RuntimeException e) {
+                return false;
+            }
+        }
+
         /** Getaran halus saat transaksi tersimpan, mengikuti pengaturan getar HP. */
         @JavascriptInterface
         public void getar() {
