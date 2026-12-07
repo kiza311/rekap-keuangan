@@ -515,6 +515,32 @@
     .kats button { position: relative; }
     .kats button.saran { border-color: color-mix(in srgb, var(--acc) 55%, var(--line)); }
     .kats button.saran::after { content: 'Saran'; position: absolute; top: -8px; right: 6px; padding: 1px 7px; border-radius: 99px; background: var(--acc); color: var(--on); font-size: 9px; font-weight: 700; }
+
+    /* =========================================
+       15. FORM CATAT & NOTIFIKASI
+       ========================================= */
+    #msg { top: calc(env(safe-area-inset-top, 0px) + 12px); bottom: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; animation: toastMasuk .25s ease-out; }
+    @keyframes toastMasuk { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+    .fcard { margin: -4px -4px 18px; padding: 16px 18px 6px; border-radius: 16px; background: color-mix(in srgb, var(--bad) 7%, var(--card)); border: 1px solid color-mix(in srgb, var(--bad) 22%, var(--line)); }
+    .fcard.masuk { background: color-mix(in srgb, var(--good) 8%, var(--card)); border-color: color-mix(in srgb, var(--good) 25%, var(--line)); }
+    .fcard.pindah { background: color-mix(in srgb, var(--acc) 7%, var(--card)); border-color: color-mix(in srgb, var(--acc) 22%, var(--line)); }
+    .fcard .money { border-bottom: 0; margin-bottom: 8px; }
+    .fcard .money input { font-size: 38px; }
+    .fcard.keluar .money input { color: var(--bad); } .fcard.masuk .money input { color: var(--good); }
+    .wtile { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); min-width: 0; margin-bottom: 14px; }
+    .wtile label { margin: 0 0 2px; color: var(--mut); }
+    .wtile select { border: 0; background: none; padding: 4px 0; margin: 0; min-height: 0; font-weight: 700; font-size: 16px; box-shadow: none; }
+    .wtile small { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--good); }
+    .wtile small.bad { color: var(--bad); }
+    .wtile small em { display: block; font-style: normal; font-weight: 500; opacity: .85; }
+    .transfer.transfer { align-items: stretch; } .transfer .tukar { align-self: center; } .transfer .wtile small { font-size: 11px; white-space: nowrap; } .transfer .wtile { padding: 12px; }
+    .transfer { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+    .transfer .wtile { margin-bottom: 14px; }
+    .tukar { width: 38px; height: 38px; min-height: 0; padding: 0; margin-bottom: 14px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); border: 1px solid var(--line); color: var(--acc); box-shadow: none; }
+    .tukar svg { width: 18px; height: 18px; }
+    .fbox { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .fbox > div { min-width: 0; } .fbox label { margin-top: 0; }
+    @media (max-width: 340px) { .fbox, .transfer { grid-template-columns: 1fr; } .tukar { justify-self: center; margin: 0 0 8px; } }
   </style>
 </head>
 <body>
@@ -1247,10 +1273,9 @@
         if (kind === 'pindah' && WAL.length < 2) return seg + card('Butuh dua dompet', `<p class="mut">Tambah satu dompet lagi untuk memindahkan saldo.</p><input id="n" hidden><button class="pri wide" data-a="tab" data-t="Dompet">Tambah dompet</button>`);
         const saranK = kind === 'pindah' ? null : sarankanKat(kind, 0);
         const tpl = kind === 'pindah' ? [] : S.templat.filter(t => t.g === (kind === 'masuk' ? 'masuk' : 'bebas'));
-        return seg + (tpl.length ? `<div class="cap">Template cepat</div><div class="chips" aria-label="Template cepat">${tpl.map(t => `<button data-a="tpl" data-p="${t.id}">${esc(t.c)} ${rp(t.n)}</button>`).join('')}</div>` : '') + card('', `<label for="n">Jumlah</label><div class="money"><span>Rp</span>${amt('n', '0', 'amt')}</div>
-        ${kind === 'pindah' ? `<label for="w">Dari</label><select id="w">${opts(WAL[0])}</select><label for="to">Ke</label><select id="to">${opts(WAL[1])}</select>` : `<label>${kind === 'masuk' ? 'Dari mana' : 'Untuk apa'}</label><div class="kats">${KAT[kind].map(k => `<button type="button" data-a="kat" data-k="${k}" class="${k === kat ? 'sel' : k === saranK ? 'saran' : ''}"><span class="dotic ${kind}">${icon(k)}</span>${k}</button>`).join('')}</div><div id="ket-wrap" ${kat === 'Lainnya' ? '' : 'hidden'}><label for="ket">Tulis sendiri</label><input id="ket" maxlength="40" autocomplete="off" placeholder="${kind === 'masuk' ? 'Contoh: jual barang bekas' : 'Contoh: servis motor'}"></div><label for="w">Dompet</label><select id="w">${opts(WAL[0])}</select>`}
-        <label for="d">Tanggal</label><input id="d" type="date" value="${today()}" max="${today()}" min="${addMonths(today().slice(0, 7) + '-01', -2)}">
-        <label for="note">Catatan</label><input id="note" placeholder="Opsional">
+        return seg + (tpl.length ? `<div class="cap">Template cepat</div><div class="chips" aria-label="Template cepat">${tpl.map(t => `<button data-a="tpl" data-p="${t.id}">${esc(t.c)} ${rp(t.n)}</button>`).join('')}</div>` : '') + card('', `<div class="fcard ${kind}"><label for="n">Jumlah</label><div class="money"><span>Rp</span>${amt('n', '0', 'amt')}</div></div>
+        ${kind === 'pindah' ? `<div class="transfer"><div class="wtile"><label for="w">Dari</label><select id="w">${opts(WAL[0])}</select><small id="sa-w"></small></div><button type="button" class="tukar" data-a="tukar" aria-label="Tukar dompet asal dan tujuan">${icon('Pindah')}</button><div class="wtile"><label for="to">Ke</label><select id="to">${opts(WAL[1])}</select><small id="sa-to"></small></div></div>` : `<label>${kind === 'masuk' ? 'Dari mana' : 'Untuk apa'}</label><div class="kats">${KAT[kind].map(k => `<button type="button" data-a="kat" data-k="${k}" class="${k === kat ? 'sel' : k === saranK ? 'saran' : ''}"><span class="dotic ${kind}">${icon(k)}</span>${k}</button>`).join('')}</div><div id="ket-wrap" ${kat === 'Lainnya' ? '' : 'hidden'}><label for="ket">Tulis sendiri</label><input id="ket" maxlength="40" autocomplete="off" placeholder="${kind === 'masuk' ? 'Contoh: jual barang bekas' : 'Contoh: servis motor'}"></div><div class="wtile solo"><label for="w">Dompet</label><select id="w">${opts(WAL[0])}</select><small id="sa-w"></small></div>`}
+        <div class="fbox"><div><label for="d">Tanggal</label><input id="d" type="date" value="${today()}" max="${today()}" min="${addMonths(today().slice(0, 7) + '-01', -2)}"></div><div><label for="note">Catatan</label><input id="note" placeholder="Opsional"></div></div>
         ${kind === 'pindah' ? '' : '<div class="opsi-grup"><label class="switch"><span>Ulangi tiap bulan<small>Dicatat otomatis di tanggal yang sama</small></span><input type="checkbox" id="ulang"><i class="sw"></i></label><label class="switch"><span>Simpan sebagai template<small>Jadi tombol cepat di atas halaman ini</small></span><input type="checkbox" id="tpl"><i class="sw"></i></label></div>'}
         <button class="pri wide save" data-a="simpan">Simpan</button>`);
       },
@@ -1372,6 +1397,12 @@
     // =========================================
     // 9. FUNGSI RENDER UTAMA
     // =========================================
+    function isiSaldo() {
+      const w = $('w'), n = $('n') ? angka('n') : 0; if (!w || !$('sa-w')) return;
+      const t = $('to'), tulis = (el, id, dompet, delta) => { const s = saldo(dompet), el2 = $(id); el2.innerHTML = 'Saldo ' + rp(s) + (n > 0 ? '<em>Jadi ' + rp(s + delta) + '</em>' : '<em>&nbsp;</em>'); el2.classList.toggle('bad', s + delta < 0); };
+      tulis(w, 'sa-w', w.value, kind === 'masuk' ? n : -n);
+      if (t && $('sa-to')) tulis(t, 'sa-to', t.value, w.value === t.value ? 0 : n);
+    }
     let tabTampil = '', subTampil = '';
     function draw() {
       WAL = S.wal;
@@ -1382,6 +1413,7 @@
       $('view').innerHTML = V[t]();
       if (t !== tabTampil || aturSub !== subTampil) { $('view').classList.remove('masuk'); void $('view').offsetWidth; $('view').classList.add('masuk'); }
       tabTampil = t; subTampil = aturSub;
+      if (t === 'Catat') isiSaldo();
       $('title').textContent = !S.siap ? 'Selamat datang' : home ? salam() + (S.nama ? ', ' + S.nama : '') : t === 'Bulan' ? 'Laporan bulan' : t === 'Atur' ? (aturSub ? ({ profil: 'Profil', tampilan: 'Tampilan', pin: 'Kunci PIN', anggaran: 'Anggaran', batas: 'Batas bulanan', darurat: 'Dana darurat', templat: 'Template cepat', cek: 'Cocokkan saldo', notif: 'Notifikasi', cadangan: 'Cadangan dan ekspor', hapus: 'Hapus data' })[aturSub] : 'Pengaturan') : t;
       $('date').textContent = !S.siap ? '' : home ? pesan() : tgl(today());
       $('nav').innerHTML = ['Beranda', 'Riwayat', 'Catat', 'Rencana', 'Dompet'].map(k => `<button data-a="tab" data-t="${k}" class="${k === tab ? 'sel' : ''} ${k === 'Catat' ? 'fab' : ''}">${icon(k)}<span>${k}</span></button>`).join('');
@@ -1434,6 +1466,7 @@
         e.target.value = d ? ribu(d) : '';
       }
       if (['pt', 'pd', 'pr'].includes(e.target.id)) preview();
+      if (['n', 'w', 'to'].includes(e.target.id)) isiSaldo();
       if (e.target.id === 'n' && kind !== 'pindah') { const s = sarankanKat(kind, angka('n')); document.querySelectorAll('.kats button').forEach(b => b.classList.toggle('saran', b.dataset.k === s && b.dataset.k !== kat)); }
       if (e.target.id.startsWith('sim-')) {
         const p = S.pos.find(x => 'sim-' + x.id === e.target.id), per = angka(e.target.id), o = $('simout-' + (p ? p.id : ''));
@@ -1459,6 +1492,7 @@
 
       if (a === 'edit') return bukaUbah(+b.dataset.i);
       if (a === 'infoAman') return infoAman();
+      if (a === 'tukar') { const x = $('w').value; $('w').value = $('to').value; $('to').value = x; return isiSaldo(); }
       if (a === 'tutupRingkas') { S.ringkasDilihat = bulanKey(-1); return draw(); }
       if (a === 'bukaFilter') return bukaFilter();
       if (a === 'tutupFilter' || a === 'terapkanFilter') { $('filter').classList.remove('show'); return draw(); }
