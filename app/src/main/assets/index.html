@@ -597,6 +597,46 @@
     @keyframes indikator { from { transform: scaleX(0); } to { transform: none; } }
     body, .card, nav, .sheet-box, input, select, .tx { transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
     @media (prefers-reduced-motion: reduce) { #view.masuk > *, #view.masuk .bar i, #view.masuk .kb-b i, #view.masuk .skor-b i, .sheet.show, .sheet.show .sheet-box, nav button.sel::before { animation: none !important; } }
+
+    /* =========================================
+       19. GERAK: SPLASH, PEGAS, RIAK, VALIDASI
+       ========================================= */
+    :root { --spring: cubic-bezier(.34, 1.56, .64, 1); --halus: cubic-bezier(.16, 1, .3, 1); }
+    #splash { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; color: #fff; background: #101c3d radial-gradient(90% 60% at 80% 0%, rgb(255 255 255 / .12), transparent 60%); will-change: transform; }
+    #splash.keluar { border-radius: 0 0 50% 50% / 0 0 56px 56px; }
+    #splash.keluar { transform: translateY(-104%); transition: transform .7s cubic-bezier(.76, 0, .24, 1); pointer-events: none; }
+    .sp-in { display: grid; justify-items: center; gap: 10px; text-align: center; }
+    .sp-logo { width: 72px; height: 72px; fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+    .sp-logo path, .sp-logo circle { stroke-dasharray: 1; stroke-dashoffset: 1; animation: gambarGaris .75s .15s var(--halus) forwards; }
+    .sp-logo path:last-child { animation-delay: .5s; }
+    @keyframes gambarGaris { to { stroke-dashoffset: 0; } }
+    .sp-in b { font-size: 26px; letter-spacing: -.5px; opacity: 0; animation: naikTeks .6s .55s var(--halus) forwards; }
+    .sp-in small { font-size: 12px; color: #9fb2e0; letter-spacing: 2px; opacity: 0; animation: naikTeks .6s .75s var(--halus) forwards; }
+    @keyframes naikTeks { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes naikMasuk { from { opacity: 0; transform: translate(var(--dx, 0px), 16px); } to { opacity: 1; transform: none; } }
+    .rip { position: absolute; border-radius: 50%; background: currentColor; opacity: .2; pointer-events: none; transform: scale(0); animation: riak .6s ease-out forwards; }
+    @keyframes riak { to { transform: scale(1); opacity: 0; } }
+    .pri, .wide, .two button, .three button, .chips button, .kats button { position: relative; overflow: hidden; }
+    .goyang { animation: goyang .42s ease-in-out; }
+    @keyframes goyang { 20% { translate: -7px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 2px 0; } }
+    input.err, select.err, .money.err { border-color: var(--bad) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent) !important; }
+    .sw::after { transition: transform .38s var(--spring); }
+    .sw { transition: background .25s; }
+    .kats button.sel, .chips button.sel, .seg button.sel { animation: tekanPegas .38s var(--spring); }
+    @keyframes tekanPegas { from { scale: .92; } to { scale: 1; } }
+    nav button.sel:not(.fab) svg { animation: loncatIkon .5s var(--spring); }
+    @keyframes loncatIkon { from { transform: translateY(5px) scale(.85); } }
+    nav .fab .ic { animation: napas 4.8s ease-in-out infinite; }
+    @keyframes napas { 0%, 70%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acc) 35%, transparent); } 85% { box-shadow: 0 0 0 12px transparent; } }
+    nav .fab:active .ic svg { transform: rotate(90deg); }
+    nav .fab .ic svg { transition: transform .3s var(--spring); }
+    .tx { transition: background-color .25s ease, border-color .25s ease, color .25s ease, scale .2s var(--spring); }
+    .tx:active { scale: .985; }
+    #msg { animation: toastMasuk .45s var(--spring); }
+    @keyframes toastMasuk { from { opacity: 0; transform: translateY(-24px) scale(.96); } to { opacity: 1; transform: none; } }
+    .sel-box { animation: popPegas .5s var(--spring); }
+    @keyframes popPegas { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .goyang, .rip, nav .fab .ic, .kats button.sel, .chips button.sel, .seg button.sel, nav button.sel svg, .sel-box, #msg { animation: none !important; } .sp-logo path, .sp-logo circle { stroke-dashoffset: 0; animation: none; } }
   </style>
 </head>
 <body>
@@ -635,6 +675,8 @@
     <div id="view" class="stack"></div>
   </main>
   
+  <div id="splash" aria-hidden="true"><div class="sp-in"><svg class="sp-logo" viewBox="0 0 24 24"><path pathLength="1" d="M4 6h16v12H4z"/><circle pathLength="1" cx="16" cy="12" r="2"/><path pathLength="1" d="M4 10h5"/></svg><b>Dompet Pintar</b><small>rakitara</small></div></div>
+
   <div id="msg" role="status"></div>
 
   <!-- =========================================
@@ -944,8 +986,8 @@
     function geserSaldo(w, n) { if (w && S.awal[w] !== undefined) S.awal[w] += n; }
     function tambahUtang() {
       const nama = $('uu-nama').value.trim().slice(0, 24), n = angka('uu-n'), w = $('uu-w').value, ada = $('uu-ada').checked, tempo = ada ? $('uu-tempo').value : '';
-      if (!nama) return say('Isi nama orangnya.');
-      if (!(n > 0) || n > 1e13) return say('Isi jumlahnya.');
+      if (!nama) return tolak('uu-nama', 'Isi nama orangnya.');
+      if (!(n > 0) || n > 1e13) return tolak('uu-n', 'Isi jumlahnya.');
       if (ada && !/^\d{4}-\d\d-\d\d$/.test(tempo)) return say('Pilih tanggal jatuh tempo, atau matikan jatuh tempo.');
       if (ada && tempo < today()) return say('Tanggal jatuh tempo sudah lewat.');
       if (utangKind === 'piutang' && w && kurangSaldo(w, n)) return say(kurangSaldo(w, n));
@@ -1055,10 +1097,40 @@
       simpanBiner(nama + '.pdf', 'application/pdf', buatPdf(c.toDataURL('image/jpeg', 0.92).split(',')[1]));
     }
     // Angka di kartu utama naik dari nol saat berpindah halaman.
+    // ---- Gerak & umpan balik (v3.7) ----
+    const URUT_TAB = ['Beranda', 'Riwayat', 'Catat', 'Rencana', 'Dompet', 'Bulan', 'Atur'];
+    const gerakKurang = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function tandaiSalah(el) {
+      if (!el) return;
+      const t = el.closest('.money') || el;
+      t.classList.add('err'); t.classList.remove('goyang'); void t.offsetWidth; t.classList.add('goyang');
+      t.addEventListener('animationend', () => t.classList.remove('goyang'), { once: true });
+      try { el.focus({ preventScroll: false }); } catch (e) {}
+      getar();
+    }
+    const tolak = (id, teks) => { tandaiSalah($(id)); return say(teks); };
+    document.addEventListener('input', e => { const t = e.target.closest && (e.target.closest('.money') || e.target); if (t && t.classList) t.classList.remove('err'); });
+    // Kartu utama bergeser pelan saat halaman digulir.
+    let rafGulir = 0;
+    function paralaks() {
+      rafGulir = 0; const hr = document.querySelector('#view > .hero'); if (!hr || gerakKurang()) return;
+      const k = Math.max(0, Math.min(scrollY, 280));
+      hr.style.translate = '0 ' + (k * 0.16).toFixed(1) + 'px'; hr.style.scale = String((1 - k / 3200).toFixed(4));
+    }
+    addEventListener('scroll', () => { if (!rafGulir) rafGulir = requestAnimationFrame(paralaks); }, { passive: true });
+    // Riak sentuhan pada tombol utama.
+    document.addEventListener('pointerdown', e => {
+      const b = e.target.closest && e.target.closest('.pri, .wide, .two button, .three button, .chips button, .kats button'); if (!b || gerakKurang()) return;
+      const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, s = document.createElement('span');
+      s.className = 'rip'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+      b.appendChild(s); s.addEventListener('animationend', () => s.remove(), { once: true });
+    }, { passive: true });
+    function tutupSplash() { const s = $('splash'); if (!s) return; if (gerakKurang()) return s.remove(); setTimeout(() => s.classList.add('keluar'), 1350); setTimeout(() => s.remove(), 2300); }
     function hitungNaik() {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      document.querySelectorAll('#view .hero > strong').forEach(el => {
-        const neg = /^-/.test(el.textContent), v = Number(el.textContent.replace(/\D/g, '')); if (!v || !/Rp/.test(el.textContent)) return;
+      document.querySelectorAll('#view .hero > strong, #view .hero .trio b, #view .amount > strong').forEach(el => {
+        if (!/^-?Rp[\d.]+$/.test(el.textContent)) return;
+        const neg = /^-/.test(el.textContent), v = Number(el.textContent.replace(/\D/g, '')); if (!v) return;
         const t0 = performance.now(), dur = 700;
         const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = (neg ? '-' : '') + rp(Math.round(v * e)).replace(/^-/, ''); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
         requestAnimationFrame(step);
@@ -1674,8 +1746,8 @@
       const t = S.siap ? tab : 'Mulai', home = t === 'Beranda';
       $('view').innerHTML = V[t]();
       [...$('view').children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8)));
-      if (t !== tabTampil || aturSub !== subTampil) { $('view').classList.remove('masuk'); void $('view').offsetWidth; $('view').classList.add('masuk'); hitungNaik(); }
-      tabTampil = t; subTampil = aturSub;
+      if (t !== tabTampil || aturSub !== subTampil) { $('view').style.setProperty('--dx', (URUT_TAB.indexOf(t) >= URUT_TAB.indexOf(tabTampil) || !tabTampil ? 1 : -1) * 28 + 'px'); if (t !== tabTampil) scrollTo({ top: 0, behavior: 'instant' }); $('view').classList.remove('masuk'); void $('view').offsetWidth; $('view').classList.add('masuk'); hitungNaik(); }
+      tabTampil = t; subTampil = aturSub; paralaks();
       if (t === 'Catat') isiSaldo();
       if (t === 'Rencana' && rencanaTab === 'Simulasi') simHitung();
       $('title').textContent = !S.siap ? 'Selamat datang' : home ? salam() + (S.nama ? ', ' + S.nama : '') : t === 'Bulan' ? 'Laporan bulan' : t === 'Atur' ? (aturSub ? ({ profil: 'Profil', tampilan: 'Tampilan', pin: 'Kunci PIN', anggaran: 'Anggaran', batas: 'Batas bulanan', darurat: 'Dana darurat', templat: 'Template cepat', cek: 'Cocokkan saldo', notif: 'Notifikasi', cadangan: 'Cadangan dan ekspor', hapus: 'Hapus data' })[aturSub] : 'Pengaturan') : t;
@@ -1701,7 +1773,7 @@
       const e = $(id); 
       if (!e) return null;
       const v = angka(id); 
-      if (!/\d/.test(e.value)) { say('Isi angkanya dulu.'); e.focus(); return null; } 
+      if (!/\d/.test(e.value)) { tandaiSalah(e); say('Isi angkanya dulu.'); return null; } 
       return v; 
     };
     
@@ -1898,7 +1970,7 @@
 
       // Simpan Transaksi
       else if (a === 'simpan') {
-        n = num('n'); if (n === null) return; if (!n) return say('Jumlah harus lebih dari 0.');
+        n = num('n'); if (n === null) return; if (!n) return tolak('n', 'Jumlah harus lebih dari 0.');
         const w = $('w').value, d = $('d').value || today(), note = $('note').value.trim();
         if (d > today() || d < $('d').min) return say('Tanggal di luar 3 bulan yang disimpan.');
         
@@ -1975,7 +2047,7 @@
       else if (a === 'baru') {
         n = num('pt'); if (n === null) return;
         const nama = $('pn').value.trim(), r = angka('pr'); let due = $('pd').value;
-        if (!n || !nama) return say('Isi nama dan jumlah goal.');
+        if (!nama) return tolak('pn', 'Isi nama goalnya.'); if (!n) return tolak('pt', 'Isi jumlah goalnya.');
         if (r > 0) { const hari = Math.ceil(Math.ceil(n / r) * 7 / S.cfg.hari); if (hari > 3650) return say('Setorannya kekecilan.'); due = addDays(today(), hari); }
         if (!due || due <= today()) return say('Isi tanggal atau kesanggupan setor.');
         S.pos.push({ id: 'p' + S.next++, nama, target: n, due, ulang: 0, saved: 0, w: $('pw').value }); say('Goal ' + nama + ' disimpan.');
@@ -2009,7 +2081,7 @@
       else if (a === 'buatT') {
         n = num('ptT'); if (n === null) return;
         const nama = $('pnT').value.trim(); let due = $('pdT').value;
-        if (!n || !nama) return say('Isi nama dan jumlah tagihan.');
+        if (!nama) return tolak('pnT', 'Isi nama tagihannya.'); if (!n) return tolak('ptT', 'Isi jumlah tagihannya.');
         if (!due || due < today()) return say('Isi tanggal jatuh tempo.');
         S.tagihan.push({ id: 't' + S.next++, nama, target: n, due, ulang: Math.max(0, angka('puT')), saved: 0, w: $('pwT').value }); say('Tagihan ' + nama + ' disimpan.'); if (window.Android && window.Android.notifAktif && !window.Android.notifAktif()) window.Android.izinNotif();
       }
@@ -2111,6 +2183,7 @@
     // Render pertama kali
     draw();
     if (S.pin) kunci();
+    tutupSplash();
 
   </script>
 </body>
