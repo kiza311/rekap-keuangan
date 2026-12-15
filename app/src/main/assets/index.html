@@ -116,7 +116,7 @@
 
     .intro {
       position: fixed; inset: 0; z-index: 100; pointer-events: none;
-      background: #070B1F; color: #F2F4FF;
+      background: #1C100A; color: #FFF3E6;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
       clip-path: circle(150% at 50% 50%);
       animation: open .7s 1.7s cubic-bezier(.7, 0, .2, 1) forwards;
@@ -129,7 +129,7 @@
     .piece { animation: snap .7s cubic-bezier(.3, 1.6, .5, 1) both; }
     @keyframes snap { from { opacity: 0; translate: var(--dx) var(--dy); rotate: 90deg; } }
     
-    .load { width: 180px; height: 6px; border-radius: 3px; background: #FF7A45; transform-origin: left; animation: fill 1.5s ease-in-out both; }
+    .load { width: 180px; height: 6px; border-radius: 3px; background: #FFC999; transform-origin: left; animation: fill 1.5s ease-in-out both; }
     @keyframes fill { from { transform: scaleX(0); } }
 
     @media (prefers-reduced-motion: reduce) { .intro { display: none; } }
@@ -683,10 +683,10 @@
        ========================================= -->
   <div class="intro" id="intro" aria-hidden="true">
     <svg width="120" height="120" viewBox="0 0 48 48" overflow="visible">
-      <rect class="piece" style="--dx:-60px;--dy:-60px" x="2" y="2" width="20" height="20" rx="3" fill="#4C66FF"/>
-      <path class="piece" style="--dx:60px;--dy:-60px;animation-delay:.15s" d="M26 2H36A10 10 0 0 1 36 22H26Z" fill="#4C66FF"/>
-      <rect class="piece" style="--dx:-60px;--dy:60px;animation-delay:.3s" x="2" y="26" width="20" height="20" rx="3" fill="#F2F4FF"/>
-      <path class="piece" style="--dx:60px;--dy:60px;animation-delay:.45s" d="M26 26H36L46 46H26Z" fill="#FF7A45"/>
+      <rect class="piece" style="--dx:-60px;--dy:-60px" x="2" y="2" width="20" height="20" rx="3" fill="#F97316"/>
+      <path class="piece" style="--dx:60px;--dy:-60px;animation-delay:.15s" d="M26 2H36A10 10 0 0 1 36 22H26Z" fill="#F97316"/>
+      <rect class="piece" style="--dx:-60px;--dy:60px;animation-delay:.3s" x="2" y="26" width="20" height="20" rx="3" fill="#FFF3E6"/>
+      <path class="piece" style="--dx:60px;--dy:60px;animation-delay:.45s" d="M26 26H36L46 46H26Z" fill="#FFC999"/>
     </svg>
     <div class="brand">rakitara</div>
     <div class="init">initializing...</div>
@@ -1568,7 +1568,7 @@
       Mulai() {
         if (obPulih) return `<section class="ob"><div class="ob-top"><button class="link" data-a="obBack">Kembali</button></div><div class="ob-body"><h1>Pulihkan cadangan</h1><p>Tempel teks cadangan atau pilih berkas yang pernah kamu simpan.</p>${pulih()}</div></section>`;
         const top = `<div class="ob-top"><button class="link" data-a="obBack">Kembali</button><div class="dots" aria-label="Langkah ${ob} dari 3">${[1, 2, 3].map(i => `<i class="${i <= ob ? 'on' : ''}"></i>`).join('')}</div><span style="width:56px"></span></div>`;
-        if (ob === 0) return `<section class="ob"><div class="ob-body"><svg class="ob-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#070B1F"/><g transform="translate(8 8)"><path fill="#4C66FF" d="M2,2H22V22H2Z"/><path fill="#4C66FF" d="M26,2H36A10,10 0 0 1 36,22H26Z"/><path fill="#F2F4FF" d="M2,26H22V46H2Z"/><path fill="#FF7A45" d="M26,26H36L46,46H26Z"/></g></svg><h1>Dompet Pintar</h1><p>Catat uang masuk dan keluar, atur goal, dan lihat berapa yang aman kamu pakai. Semua tersimpan di HP kamu.</p>
+        if (ob === 0) return `<section class="ob"><div class="ob-body"><svg class="ob-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1C100A"/><g transform="translate(8 8)"><path fill="#F97316" d="M2,2H22V22H2Z"/><path fill="#F97316" d="M26,2H36A10,10 0 0 1 36,22H26Z"/><path fill="#FFF3E6" d="M2,26H22V46H2Z"/><path fill="#FFC999" d="M26,26H36L46,46H26Z"/></g></svg><h1>Dompet Pintar</h1><p>Catat uang masuk dan keluar, atur goal, dan lihat berapa yang aman kamu pakai. Semua tersimpan di HP kamu.</p>
           <ul class="ob-points">${[['PIN', 'Tanpa akun dan tanpa internet. Datamu tidak pernah keluar dari HP.'], ['Tabungan', 'Goal dengan perkiraan tanggal tercapai.'], ['Notif', 'Pengingat tagihan dan anggaran, biar nggak kelewat.']].map(([i, t]) => `<li><span class="dotic">${icon(i)}</span><span>${t}</span></li>`).join('')}</ul></div>
           <div class="ob-actions"><button class="pri wide" data-a="obNext">Mulai</button><button class="link" data-a="obRestore">Sudah punya cadangan? Pulihkan</button></div></section>`;
         if (ob === 1) return `<section class="ob">${top}<div class="ob-body"><h1>Siapa namamu?</h1><p>Dipakai untuk sapaan di Beranda. Boleh dikosongkan.</p><label for="on">Nama panggilan</label><input id="on" maxlength="24" autocomplete="off" placeholder="Contoh: Kiza" value="${esc(obNama)}"></div><div class="ob-actions"><button class="pri wide" data-a="obNext">Lanjut</button><button class="link" data-a="obSkip">Lewati</button></div></section>`;

@@ -2,9 +2,9 @@
     android:width="108dp" android:height="108dp"
     android:viewportWidth="90" android:viewportHeight="90">
     <group android:translateX="21" android:translateY="21">
-        <path android:fillColor="#4C66FF" android:pathData="M2,2H22V22H2Z"/>
-        <path android:fillColor="#4C66FF" android:pathData="M26,2H36A10,10 0 0 1 36,22H26Z"/>
-        <path android:fillColor="#F2F4FF" android:pathData="M2,26H22V46H2Z"/>
-        <path android:fillColor="#FF7A45" android:pathData="M26,26H36L46,46H26Z"/>
+        <path android:fillColor="#F97316" android:pathData="M2,2H22V22H2Z"/>
+        <path android:fillColor="#F97316" android:pathData="M26,2H36A10,10 0 0 1 36,22H26Z"/>
+        <path android:fillColor="#FFF3E6" android:pathData="M2,26H22V46H2Z"/>
+        <path android:fillColor="#FFC999" android:pathData="M26,26H36L46,46H26Z"/>
     </group>
 </vector>
