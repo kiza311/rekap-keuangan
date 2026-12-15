@@ -513,7 +513,8 @@
     .hero .trio b.peringatan { color: #ffb4b8; }
     .kats button { position: relative; }
     .kats button.saran { border-color: color-mix(in srgb, var(--acc) 55%, var(--line)); }
-    .kats button.saran::after { content: 'Saran'; position: absolute; top: -8px; right: 6px; padding: 1px 7px; border-radius: 99px; background: var(--acc); color: var(--on); font-size: 9px; font-weight: 700; }
+    .kats button.saran { z-index: 2; }
+    .kats button.saran::after { z-index: 3; white-space: nowrap; content: 'Saran'; position: absolute; top: -8px; right: 6px; padding: 1px 7px; border-radius: 99px; background: var(--acc); color: var(--on); font-size: 9px; font-weight: 700; }
 
     /* =========================================
        15. FORM CATAT & NOTIFIKASI
@@ -616,7 +617,8 @@
     @keyframes naikMasuk { from { opacity: 0; transform: translate(var(--dx, 0px), 16px); } to { opacity: 1; transform: none; } }
     .rip { position: absolute; border-radius: 50%; background: currentColor; opacity: .2; pointer-events: none; transform: scale(0); animation: riak .6s ease-out forwards; }
     @keyframes riak { to { transform: scale(1); opacity: 0; } }
-    .pri, .wide, .two button, .three button, .chips button, .kats button { position: relative; overflow: hidden; }
+    .pri, .wide, .two button, .three button, .chips button { position: relative; overflow: hidden; }
+    .kats button { overflow: visible; }
     .goyang { animation: goyang .42s ease-in-out; }
     @keyframes goyang { 20% { translate: -7px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 2px 0; } }
     input.err, select.err, .money.err { border-color: var(--bad) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 18%, transparent) !important; }
@@ -1120,7 +1122,7 @@
     addEventListener('scroll', () => { if (!rafGulir) rafGulir = requestAnimationFrame(paralaks); }, { passive: true });
     // Riak sentuhan pada tombol utama.
     document.addEventListener('pointerdown', e => {
-      const b = e.target.closest && e.target.closest('.pri, .wide, .two button, .three button, .chips button, .kats button'); if (!b || gerakKurang()) return;
+      const b = e.target.closest && e.target.closest('.pri, .wide, .two button, .three button, .chips button'); if (!b || gerakKurang()) return;
       const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, s = document.createElement('span');
       s.className = 'rip'; s.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
       b.appendChild(s); s.addEventListener('animationend', () => s.remove(), { once: true });
