@@ -651,6 +651,29 @@
     .card { border-color: var(--line); }
     .bar i { background: linear-gradient(90deg, #f97316, #ea580c); }
     @media (prefers-reduced-motion: reduce) { .hero::before, nav .fab .ic { animation: none; } }
+  
+    /* 21. interaktif: tilt, pantul, kilau */
+    .hero { user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+    #view { perspective: 800px; }
+    .hero { rotate: var(--rot, 0 0 0 0deg); transition: rotate .25s var(--halus, ease-out); }
+    .hero::after { content:''; position:absolute; width:180px; height:180px; right:-50px; bottom:-70px; border-radius:50%; background: radial-gradient(circle, rgb(255 255 255 / .22), transparent 70%); animation: melayang 7s ease-in-out infinite; pointer-events:none; }
+    @keyframes melayang { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-40px,-26px) scale(1.25); } }
+    nav button.sel svg { animation: pantul .55s var(--spring, cubic-bezier(.34,1.56,.64,1)); }
+    @keyframes pantul { 0% { transform: translateY(6px) scale(.8); } 60% { transform: translateY(-4px) scale(1.15); } 100% { transform: none; } }
+    nav button svg { transition: transform .2s var(--spring, ease); }
+    nav button:active svg { transform: scale(.82); }
+    .card { transition: transform .18s var(--spring, ease), box-shadow .2s; }
+    .card:active { transform: scale(.985); }
+    .kats button, .chips button, .opsi button { transition: transform .22s var(--spring, ease), border-color .2s, background .2s, color .2s; }
+    .kats button.sel, .chips button.sel, .opsi button.sel { animation: pop .4s var(--spring, ease); }
+    @keyframes pop { 0% { transform: scale(.9); } 60% { transform: scale(1.06); } 100% { transform: none; } }
+    .kats button:active, .chips button:active { transform: scale(.93); }
+    .bar i { position: relative; overflow: hidden; }
+    .bar i::after { content:''; position:absolute; inset:0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .55) 50%, transparent 70%); transform: translateX(-100%); animation: kilau 3.2s 1s ease-in-out infinite; }
+    @keyframes kilau { 60%,100% { transform: translateX(100%); } }
+    .pill { animation: napas 3.5s ease-in-out infinite; }
+    @keyframes napas { 50% { transform: scale(1.06); } }
+    @media (prefers-reduced-motion: reduce) { .hero::after, nav button.sel svg, .bar i::after, .pill, .kats button.sel, .chips button.sel, .opsi button.sel { animation: none !important; } .hero { transform: none; } }
   </style>
 </head>
 <body>
@@ -2199,6 +2222,18 @@
     if (S.pin) kunci();
     tutupSplash();
 
-  </script>
+  
+    /* tilt hero mengikuti sentuhan */
+    (function () {
+      const hero = () => document.querySelector('.hero');
+      const set = (e, on) => { const el = hero(); if (!el) return; if (!on) { el.style.setProperty('--rot', '0 0 0 0deg'); return; }
+        const r = el.getBoundingClientRect(); if (e.clientY < r.top - 20 || e.clientY > r.bottom + 20) return;
+        const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        const m = Math.hypot(x, y) || 1; el.style.setProperty('--rot', (-y / m).toFixed(2) + ' ' + (x / m).toFixed(2) + ' 0 ' + (Math.min(m, .7) * 14).toFixed(1) + 'deg'); };
+      document.addEventListener('pointerdown', e => { if (e.target.closest('.hero')) set(e, true); }, { passive: true });
+      document.addEventListener('pointermove', e => { if (e.target.closest && e.target.closest('.hero') && e.buttons !== 0) set(e, true); }, { passive: true });
+      ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => set(e, false), { passive: true }));
+    })();
+</script>
 </body>
 </html>
