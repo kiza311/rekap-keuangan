@@ -400,12 +400,6 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
 @media (max-width: 360px) { .beruntun { flex-direction: column; align-items: flex-start; } }
 
 
-.cek { display: grid; gap: 6px; margin-top: 14px; padding: 12px 14px; border-left: 4px solid var(--rule); background: var(--field); border-radius: 2px 14px 14px 2px; }
-.cek b { font-size: 16px; } .cek > span { font-size: 14px; color: var(--mut); } .cek .mt { height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; } .cek .mt i { display: block; height: 100%; background: var(--mut); border-radius: 3px; transition: width .25s var(--halus); }
-.cek.good { border-color: var(--good); background: var(--good-bg); } .cek.good b, .cek.good .mt i { color: var(--good); background: none; } .cek.good .mt i { background: var(--good); }
-.cek.warn { border-color: var(--warn); background: var(--warn-bg); } .cek.warn .mt i { background: var(--warn); } .cek.warn b { color: var(--warn); }
-.cek.bad { border-color: var(--bad); background: var(--bad-bg); } .cek.bad .mt i { background: var(--bad); } .cek.bad b { color: var(--bad); }
-.cek .link { justify-self: start; padding: 0; margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -1314,7 +1308,6 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
           <button data-a="new" data-k="masuk">${icon('Lain masuk')}Pemasukan</button>
           <button data-a="new" data-k="pindah">${icon('Pindah')}Transfer</button>
         </div>
-        ${kartuCek()}
         ${ringkasanBulanLalu()}
         ${card('', `<div class="head"><h2>Terakhir dicatat</h2><button class="link" data-a="tab" data-t="Riwayat">Lihat semua</button></div>${last.map(x => txRow(x, true)).join('') || `<div class="empty-state">${emptySVG}<p>Belum ada transaksi. Tekan Catat pengeluaran untuk mulai.</p></div>`}`)}
         ${tempo.length ? card('', `<div class="head"><h2>Tagihan terdekat</h2><button class="link" data-a="rencana" data-r="Tagihan">Lihat semua</button></div>${tempo.map(x => { const d = need(x).days, t = dt(x.due); return `<div class="tempo"><time datetime="${x.due}"><span><b>${t.getDate()}</b>${t.toLocaleDateString('id-ID', { month: 'short' })}</span></time><span>${esc(x.nama)}<span class="mut" style="display:block">${rp(x.target)}</span></span><span class="pill ${d <= 0 ? 'bad' : d <= 3 ? 'warn' : ''}">${d < 0 ? 'Telat ' + -d + ' hari' : d === 0 ? 'Hari ini' : d + ' hari lagi'}</span></div>`; }).join('')}`) : ''}
@@ -1509,22 +1502,6 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
       const ket = n === 0 ? 'Catat hari ini untuk mulai lagi.' : !ada.has(today()) ? 'Catat hari ini biar tetap jalan.' : n >= 7 ? 'Seminggu penuh lebih. Rapi banget.' : n >= 3 ? 'Mulai jadi kebiasaan.' : 'Awal yang bagus.';
       return `<section class="beruntun"><div><b>${n} hari</b><span>${n ? 'beruntun mencatat' : 'belum beruntun'}</span><small>${ket}</small></div><div class="titik7">${titik}</div></section>`;
     }
-    // Cek dulu sebelum beli: ketik harga, langsung kelihatan muat atau tidak di jatah hari ini.
-    function hasilCek() {
-      const am = amanHariIni(), x = angka('cek');
-      if (!x) return `<p class="mut">Ketik harga barangnya. Hasilnya muncul sambil kamu mengetik.</p>`;
-      const sisaDana = am.pool - am.hariIni - x, ke = am.sisaHari > 1 ? sisaDana / (am.sisaHari - 1) : sisaDana, lebih = x - am.sisa;
-      let st, judul, ket;
-      if (am.pool <= 0 || sisaDana < 0) { st = 'bad'; judul = 'Dana bebas tidak cukup'; ket = 'Kurang ' + rp(Math.abs(Math.min(sisaDana, am.sisa - x))) + ' dari dana bebas bulan ini.'; }
-      else if (lebih > 0) { st = 'warn'; judul = 'Lewat jatah hari ini ' + rp(lebih); ket = 'Jatah ' + (am.sisaHari - 1) + ' hari berikutnya turun dari ' + rp(am.perHari) + ' jadi ' + rp(Math.floor(ke)) + ' per hari.'; }
-      else { st = 'good'; judul = 'Aman, masih muat'; ket = 'Sisa jatah hari ini ' + rp(am.sisa - x) + '.'; }
-      const pct = am.sisa > 0 ? Math.min(100, x / am.sisa * 100) : 100;
-      return `<div class="cek ${st}"><b>${judul}</b><span>${ket}</span><div class="mt"><i style="width:${pct.toFixed(0)}%"></i></div><button class="link" data-a="cekCatat">Catat sekarang</button></div>`;
-    }
-    function kartuCek() {
-      if (!S.tx.length && !Object.values(S.awal).some(v => v)) return '';
-      return card('', `<div class="head"><h2>Cek dulu sebelum beli</h2></div><div class="money"><span>Rp</span>${amt('cek', '0', 'cek-in')}</div><div id="cek-hasil">${hasilCek()}</div>`);
-    }
     function draw() {
       WAL = S.wal;
       jalankanUlang();
@@ -1589,7 +1566,6 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
         e.target.value = d ? ribu(d) : '';
       }
       if (['pt', 'pd', 'pr'].includes(e.target.id)) preview();
-      if (e.target.id === 'cek') $('cek-hasil').innerHTML = hasilCek();
       if (['n', 'w', 'to'].includes(e.target.id)) isiSaldo();
       if (e.target.id.startsWith('sm-')) simHitung();
       if (e.target.id === 'n' && kind !== 'pindah') { const s = sarankanKat(kind, angka('n')); document.querySelectorAll('.kats button').forEach(b => b.classList.toggle('saran', b.dataset.k === s && b.dataset.k !== kat)); }
@@ -1716,7 +1692,6 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
       else if (a === 'rentang') rentang = +b.dataset.k;
       else if (a === 'lepasFilter') { fDari = fSampai = fKat = fWal = ''; $('filter').classList.remove('show'); }
       else if (a === 'notif') { S.notif = S.notif === false; say(S.notif ? 'Pengingat dinyalakan.' : 'Pengingat dimatikan.'); }
-      else if (a === 'cekCatat') { const v = $('cek').value; kind = 'keluar'; kat = null; tab = 'Catat'; scrollTo(0, 0); draw(); if ($('n')) { $('n').value = v; $('n').dispatchEvent(new Event('input', { bubbles: true })); } return; }
       else if (a === 'new') { kind = b.dataset.k; kat = null; tab = 'Catat'; scrollTo(0, 0); }
       else if (a === 'kat') { kat = b.dataset.k; document.querySelectorAll('.kats button').forEach(x => { x.classList.toggle('sel', x === b); if (x === b) x.classList.remove('saran'); }); getar(); $('ket-wrap').hidden = kat !== 'Lainnya'; if (kat === 'Lainnya') $('ket').focus(); return; }
       else if (a === 'kind') { const keep = $('n') ? $('n').value : ''; kind = b.dataset.k; kat = null; draw(); if ($('n')) $('n').value = keep; return; }
