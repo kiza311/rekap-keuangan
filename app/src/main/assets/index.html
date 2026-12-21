@@ -390,6 +390,14 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
 .flow.kum .dot { stroke: var(--good); } .flow.kum .dot.akhir { fill: var(--good); stroke: var(--panel); }
 .flow.kum .dot.min { stroke: var(--bad); } .flow.kum .dot.akhir.min { fill: var(--bad); stroke: var(--panel); }
 .flow.kum .val.min { fill: var(--bad); }
+
+.beruntun { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px 18px 4px 4px; }
+.beruntun b { display: block; font-size: 22px; letter-spacing: -.02em; } .beruntun span, .beruntun small { display: block; font-size: 13px; color: var(--mut); } .beruntun small { margin-top: 2px; color: var(--ink); }
+.titik7 { display: flex; gap: 6px; flex: none; } .titik7 span { display: grid; justify-items: center; gap: 5px; font-size: 11px; color: var(--mut); }
+.titik7 i { width: 16px; height: 16px; border-radius: 4px 8px 4px 4px; background: var(--field); border: 1.5px solid var(--rule); }
+.titik7 .on i { background: var(--brand); border-color: var(--brand); } .titik7 .kini { color: var(--ink); font-weight: 700; } .titik7 .kini:not(.on) i { border-color: var(--brand); border-style: dashed; }
+#view.masuk .titik7 .on i { animation: popTitik .3s calc(.25s + var(--i) * 45ms) var(--spring) both; } @keyframes popTitik { from { transform: scale(0); } }
+@media (max-width: 360px) { .beruntun { flex-direction: column; align-items: flex-start; } }
 </style>
 </head>
 <body>
@@ -1292,6 +1300,7 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
           ${S.limit > 0 ? `<div class="bar ${keluar > S.limit ? 'over' : ''}"><i style="width:${Math.min(100, keluar / S.limit * 100)}%"></i></div>` : ''}
           <span class="lbl">${banding}${S.limit > 0 ? ' <button class="link" data-a="atur" data-s="batas">Ubah batas</button>' : ''}</span>
         </section>
+        ${kartuBeruntun()}
         <div class="act">
           <button class="pri" data-a="new" data-k="keluar">${icon('Catat')}Catat pengeluaran</button>
           <button data-a="new" data-k="masuk">${icon('Lain masuk')}Pemasukan</button>
@@ -1481,6 +1490,16 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
         requestAnimationFrame(step);
       });
     }
+    // Beruntun: berapa hari berturut-turut ada catatan. Hari ini boleh belum diisi (streak belum putus).
+    function kartuBeruntun() {
+      const ada = new Set(S.tx.filter(x => x.g !== 'pindah').map(x => x.d)), hr = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+      let n = 0, d = ada.has(today()) ? today() : addDays(today(), -1);
+      while (ada.has(d) && n < 999) { n++; d = addDays(d, -1); }
+      if (!ada.size) return '';
+      const titik = Array.from({ length: 7 }, (_, i) => addDays(today(), i - 6)).map((d, i) => `<span class="${ada.has(d) ? 'on' : ''} ${d === today() ? 'kini' : ''}" style="--i:${i}"><i></i>${hr[dt(d).getDay()]}</span>`).join('');
+      const ket = n === 0 ? 'Catat hari ini untuk mulai lagi.' : !ada.has(today()) ? 'Catat hari ini biar tetap jalan.' : n >= 7 ? 'Seminggu penuh lebih. Rapi banget.' : n >= 3 ? 'Mulai jadi kebiasaan.' : 'Awal yang bagus.';
+      return `<section class="beruntun"><div><b>${n} hari</b><span>${n ? 'beruntun mencatat' : 'belum beruntun'}</span><small>${ket}</small></div><div class="titik7">${titik}</div></section>`;
+    }
     function draw() {
       WAL = S.wal;
       jalankanUlang();
@@ -1608,7 +1627,7 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
       if (a === 'tesNotif') { window.Android.tesNotif(); return; }
 
       // Navigasi & Tab
-      if (a === 'tab') { tab = b.dataset.t; if (tab === 'Atur') aturSub = ''; if (tab === 'Riwayat') { fDari = fSampai = fKat = fWal = ''; } scrollTo(0, 0); }
+      if (a === 'tab') { if (tab !== b.dataset.t) getar(); tab = b.dataset.t; if (tab === 'Atur') aturSub = ''; if (tab === 'Riwayat') { fDari = fSampai = fKat = fWal = ''; } scrollTo(0, 0); }
       else if (a === 'rencana') { rencanaTab = b.dataset.r; tab = 'Rencana'; scrollTo(0, 0); }
       else if (a === 'obNext' || a === 'obSkip') {
         const lewati = a === 'obSkip';
