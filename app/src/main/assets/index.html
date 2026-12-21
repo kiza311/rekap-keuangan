@@ -386,6 +386,13 @@ nav .fab { animation: denyut 3s ease-in-out infinite; } @keyframes denyut { 50% 
 :root[data-theme="dark"] nav button.fab { background: #AAB8D8 !important; color: #17191D !important; border: 0 !important; }
 :root[data-theme="dark"] nav .fab { animation-name: denyutGelap; } @keyframes denyutGelap { 50% { box-shadow: 0 0 0 7px rgb(170 184 216 / 0), 0 6px 18px rgb(170 184 216 / .25); } 0%, 100% { box-shadow: 0 0 0 0 rgb(170 184 216 / .3); } }
 @media (prefers-reduced-motion: reduce) { .hero { rotate: none; } nav .fab { animation: none; } }
+
+.flow.kum .garis { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; pathLength: 1; }
+.flow.kum .luas { fill: var(--brand); opacity: .12; stroke: none; }
+.flow.kum .dot { fill: var(--panel); stroke: var(--brand); stroke-width: 2.5; } .flow.kum .dot.akhir { fill: var(--brand); stroke: var(--panel); }
+.flow.kum line { stroke: var(--rule); stroke-dasharray: 3 4; }
+#view.masuk .flow.kum .garis { stroke-dasharray: 1400; animation: gambar 1s .25s var(--halus) both; } @keyframes gambar { from { stroke-dashoffset: 1400; } }
+#view.masuk .flow.kum .luas { animation: muncul .6s .6s ease-out both; }
 </style>
 </head>
 <body>
@@ -875,24 +882,26 @@ nav .fab { animation: denyut 3s ease-in-out infinite; } @keyframes denyut { 50% 
     const tolak = (id, teks) => { tandaiSalah($(id)); return say(teks); };
     document.addEventListener('input', e => { const t = e.target.closest && (e.target.closest('.money') || e.target); if (t && t.classList) t.classList.remove('err'); });
     function tutupSplash() { const s = $('splash'); if (!s) return; if (gerakKurang()) return s.remove(); setTimeout(() => s.classList.add('keluar'), 1500); setTimeout(() => s.remove(), 1900); }
-    // Pertanyaan: ke arah mana arus kasku tiap hari? Masuk di atas garis nol, keluar di bawahnya.
+    // Pertanyaan: sejak awal periode, uangku bertambah atau berkurang? Satu garis akumulatif (masuk dikurangi keluar).
     let rentang = 7;
     function arusHarian() {
       const n = rentang, hari = Array.from({ length: n }, (_, i) => addDays(today(), i - n + 1));
       const seg = `<div class="seg">${[7, 14, 30].map(r => `<button data-a="rentang" data-k="${r}" class="${r === n ? 'sel' : ''}">${r} hari</button>`).join('')}</div>`;
-      const m = hari.map(d => sum(S.tx.filter(x => x.g === 'masuk' && x.d === d))), k = hari.map(d => sum(S.tx.filter(x => isOut(x) && x.d === d)));
-      const tm = m.reduce((a, b) => a + b, 0), tk = k.reduce((a, b) => a + b, 0), net = tm - tk;
-      if (!tm && !tk) return seg + `<p class="mut">Belum ada transaksi dalam ${n} hari terakhir.</p>`;
-      const kalimat = 'Dalam ' + n + ' hari terakhir masuk ' + rp(tm) + ', keluar ' + rp(tk) + (net < 0 ? ', minus ' : ', sisa ') + rp(Math.abs(net)) + '.';
-      const mxm = Math.max(...m, 1), mxk = Math.max(...k, 1), w = 340 / n, bw = Math.max(3, w * .62), nol = 64, naik = 50, turun = 80, rb = v => singkat(v).replace('+', '');
-      const cx = i => 6 + i * w + w / 2, jangkar = x => x < 34 ? 'start' : x > 316 ? 'end' : 'middle';
-      const batang = hari.map((d, i) => { const a = m[i] / mxm * naik, b = k[i] / mxk * turun, x = (cx(i) - bw / 2).toFixed(1); return (a ? `<rect class="up" x="${x}" y="${(nol - a).toFixed(1)}" width="${bw.toFixed(1)}" height="${a.toFixed(1)}"/>` : '') + (b ? `<rect class="down" x="${x}" y="${nol}" width="${bw.toFixed(1)}" height="${b.toFixed(1)}"/>` : ''); }).join('');
-      const iM = tm ? m.indexOf(Math.max(...m)) : -1, iK = tk ? k.indexOf(Math.max(...k)) : -1;
-      const labelM = iM >= 0 ? `<text class="val" x="${cx(iM).toFixed(1)}" y="${(nol - naik - 5).toFixed(1)}" style="text-anchor:${jangkar(cx(iM))}">${rb(m[iM])}</text>` : '';
-      const labelK = iK >= 0 ? `<text class="val" x="${cx(iK).toFixed(1)}" y="${(nol + turun + 13).toFixed(1)}" style="text-anchor:${jangkar(cx(iK))}">${rb(k[iK])}</text>` : '';
+      const net = hari.map(d => sum(S.tx.filter(x => x.g === 'masuk' && x.d === d)) - sum(S.tx.filter(x => isOut(x) && x.d === d)));
+      if (!net.some(v => v)) return seg + `<p class="mut">Belum ada transaksi dalam ${n} hari terakhir.</p>`;
+      let c = 0; const kum = net.map(v => (c += v));
+      const akhir = kum[n - 1], hi = Math.max(0, ...kum), lo = Math.min(0, ...kum), span = (hi - lo) || 1;
+      const top = 22, tinggi = 118, X = i => 12 + i * (326 / Math.max(1, n - 1)), Y = v => top + (hi - v) / span * tinggi, nol = Y(0);
+      const titik = kum.map((v, i) => [X(i), Y(v)]), garis = titik.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+      const area = garis + ` L${X(n - 1).toFixed(1)} ${nol.toFixed(1)} L${X(0).toFixed(1)} ${nol.toFixed(1)} Z`;
+      const iH = kum.indexOf(hi), iL = kum.indexOf(lo), ex = hi > 0 && iH !== n - 1 ? iH : -1;
+      const jangkar = x => x < 40 ? 'start' : x > 310 ? 'end' : 'middle';
+      const lab = (i, teks, atas) => `<text class="val" x="${X(i).toFixed(1)}" y="${(Y(kum[i]) + (atas ? -9 : 17)).toFixed(1)}" style="text-anchor:${jangkar(X(i))}">${teks}</text>`;
       const langkah = n <= 7 ? 1 : n <= 14 ? 2 : 5;
-      const sumbu = hari.map((d, i) => (n - 1 - i) % langkah === 0 ? `<text class="${i === n - 1 ? 'kini' : ''}" x="${cx(i).toFixed(1)}" y="166">${dt(d).getDate()}</text>` : '').join('');
-      return `${seg}<p>${kalimat}</p><svg class="flow" viewBox="0 0 350 172" role="img" aria-label="${kalimat}"><line x1="0" x2="350" y1="${nol}" y2="${nol}"/>${batang}${labelM}${labelK}${sumbu}</svg><div class="legend"><span><i class="up"></i>Masuk</span><span><i class="down"></i>Keluar</span><span>Skala masuk dan keluar dipisah</span></div>`;
+      const sumbu = hari.map((d, i) => (n - 1 - i) % langkah === 0 ? `<text class="${i === n - 1 ? 'kini' : ''}" x="${X(i).toFixed(1)}" y="${top + tinggi + 28}">${dt(d).getDate()}</text>` : '').join('');
+      const kalimat = 'Dalam ' + n + ' hari terakhir uangmu ' + (akhir < 0 ? 'berkurang ' : 'bertambah ') + rp(Math.abs(akhir)) + (ex >= 0 ? '. Puncaknya ' + rp(hi) + ' pada tanggal ' + dt(hari[ex]).getDate() : '') + '.';
+      const rb = v => singkat(v).replace('+', '');
+      return `${seg}<p>${kalimat}</p><svg class="flow kum" viewBox="0 0 350 ${top + tinggi + 36}" role="img" aria-label="${kalimat}"><path class="luas" d="${area}"/><line x1="0" x2="350" y1="${nol.toFixed(1)}" y2="${nol.toFixed(1)}"/><path class="garis" d="${garis}"/>${ex >= 0 ? `<circle class="dot" cx="${X(ex).toFixed(1)}" cy="${Y(hi).toFixed(1)}" r="3.5"/>${lab(ex, rb(hi), true)}` : ''}<circle class="dot akhir" cx="${X(n - 1).toFixed(1)}" cy="${Y(akhir).toFixed(1)}" r="5"/>${lab(n - 1, (akhir < 0 ? '-' : '') + rb(Math.abs(akhir)), akhir >= 0)}${lo < 0 && iL !== n - 1 ? `<circle class="dot" cx="${X(iL).toFixed(1)}" cy="${Y(lo).toFixed(1)}" r="3.5"/>${lab(iL, '-' + rb(Math.abs(lo)), false)}` : ''}${sumbu}</svg><div class="legend"><span>Garis naik berarti uang bertambah, turun berarti berkurang. Dihitung dari nol di awal periode.</span></div>`;
     }
     // Pertanyaan: bulan ini lebih hemat atau lebih boros dari bulan lalu?
     // Pertanyaan: hari mana yang paling boros di bulan yang dipilih?
@@ -1294,7 +1303,7 @@ nav .fab { animation: denyut 3s ease-in-out infinite; } @keyframes denyut { 50% 
         ${ringkasanBulanLalu()}
         ${card('', `<div class="head"><h2>Terakhir dicatat</h2><button class="link" data-a="tab" data-t="Riwayat">Lihat semua</button></div>${last.map(x => txRow(x, true)).join('') || `<div class="empty-state">${emptySVG}<p>Belum ada transaksi. Tekan Catat pengeluaran untuk mulai.</p></div>`}`)}
         ${tempo.length ? card('', `<div class="head"><h2>Tagihan terdekat</h2><button class="link" data-a="rencana" data-r="Tagihan">Lihat semua</button></div>${tempo.map(x => { const d = need(x).days, t = dt(x.due); return `<div class="tempo"><time datetime="${x.due}"><span><b>${t.getDate()}</b>${t.toLocaleDateString('id-ID', { month: 'short' })}</span></time><span>${esc(x.nama)}<span class="mut" style="display:block">${rp(x.target)}</span></span><span class="pill ${d <= 0 ? 'bad' : d <= 3 ? 'warn' : ''}">${d < 0 ? 'Telat ' + -d + ' hari' : d === 0 ? 'Hari ini' : d + ' hari lagi'}</span></div>`; }).join('')}`) : ''}
-        ${card('', `<div class="head"><h2>Arus kas harian</h2><button class="link" data-a="tab" data-t="Bulan">Laporan bulan</button></div>${arusHarian()}`)}
+        ${card('', `<div class="head"><h2>Arus kas akumulatif</h2><button class="link" data-a="tab" data-t="Bulan">Laporan bulan</button></div>${arusHarian()}`)}
         ${(() => { const a = KAT.keluar.filter(k => S.anggaran[k] > 0); return a.length ? card('', `<div class="head"><h2>Anggaran bulan ini</h2><button class="link" data-a="atur" data-s="anggaran">Atur</button></div>${a.map(k => { const u = pakaiBulan(k), b = S.anggaran[k]; return `<div class="ang"><div class="head" style="margin-bottom:0"><span>${esc(k)}</span><span class="${u > b ? 'bad' : 'mut'}">${rp(u)} / ${rp(b)}</span></div>${bar(u, b)}</div>`; }).join('')}`) : ''; })()}
         <section class="band">
           <div class="head"><h2>Dana darurat</h2><button class="link" data-a="atur" data-s="darurat">Atur target</button></div>
