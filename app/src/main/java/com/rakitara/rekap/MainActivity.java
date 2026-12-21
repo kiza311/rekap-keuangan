@@ -19,11 +19,13 @@ import android.provider.Settings;
 import android.util.Base64;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -36,6 +38,8 @@ import org.json.JSONObject;
 /** Membungkus assets/index.html. Data disimpan di localStorage milik aplikasi. */
 public class MainActivity extends Activity {
     private WebView web;
+    private String insetJs = "";
+    private boolean tepiKeTepi = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,8 +54,43 @@ public class MainActivity extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web);
+        aturTepiKeTepi();
         web.loadUrl("file:///android_asset/index.html");
         Pengingat.jadwalkan(this);
+    }
+
+    /**
+     * Android 11+: isi layar penuh, bilah sistem transparan. Ukuran bilah dikirim ke halaman
+     * sebagai --i-top dan --i-bottom supaya menu bawah menempel ke dasar layar dan pas dengan HP.
+     */
+    @SuppressWarnings("deprecation")
+    private void aturTepiKeTepi() {
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                if (!insetJs.isEmpty()) v.evaluateJavascript(insetJs, null);
+            }
+        });
+        if (Build.VERSION.SDK_INT < 30) return;
+        tepiKeTepi = true;
+        getWindow().setDecorFitsSystemWindows(false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarContrastEnforced(false);
+        web.setOnApplyWindowInsetsListener((v, ins) -> {
+            android.graphics.Insets bar = ins.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            android.graphics.Insets ime = ins.getInsets(WindowInsets.Type.ime());
+            float d = getResources().getDisplayMetrics().density;
+            boolean papan = ime.bottom > 0;
+            v.setPadding(0, 0, 0, papan ? ime.bottom : 0);
+            insetJs = "var s=document.documentElement.style;"
+                + "s.setProperty('--i-top','" + (bar.top / d) + "px');"
+                + "s.setProperty('--i-left','" + (bar.left / d) + "px');"
+                + "s.setProperty('--i-right','" + (bar.right / d) + "px');"
+                + "s.setProperty('--i-bottom','" + (papan ? 0 : bar.bottom / d) + "px');";
+            web.evaluateJavascript(insetJs, null);
+            return WindowInsets.CONSUMED;
+        });
     }
 
     /** Segarkan status izin setelah pengguna kembali dari dialog atau pengaturan. */
@@ -227,11 +266,13 @@ public class MainActivity extends Activity {
         @SuppressWarnings("deprecation")
         public void warna(String atas, String bawah, boolean terang) {
             runOnUiThread(() -> {
-                try {
-                    getWindow().setStatusBarColor(Color.parseColor(atas));
-                    getWindow().setNavigationBarColor(Color.parseColor(bawah));
-                } catch (IllegalArgumentException e) {
-                    return;
+                if (!tepiKeTepi) {
+                    try {
+                        getWindow().setStatusBarColor(Color.parseColor(atas));
+                        getWindow().setNavigationBarColor(Color.parseColor(bawah));
+                    } catch (IllegalArgumentException e) {
+                        return;
+                    }
                 }
                 View d = getWindow().getDecorView();
                 int ikon = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
