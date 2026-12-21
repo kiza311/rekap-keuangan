@@ -398,6 +398,16 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
 .titik7 .on i { background: var(--brand); border-color: var(--brand); } .titik7 .kini { color: var(--ink); font-weight: 700; } .titik7 .kini:not(.on) i { border-color: var(--brand); border-style: dashed; }
 #view.masuk .titik7 .on i { animation: popTitik .3s calc(.25s + var(--i) * 45ms) var(--spring) both; } @keyframes popTitik { from { transform: scale(0); } }
 @media (max-width: 360px) { .beruntun { flex-direction: column; align-items: flex-start; } }
+
+.lencana { margin-top: 12px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 4px 4px 4px 18px; }
+.lencana .lh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; } .lencana .lh span { font-size: 13px; color: var(--mut); }
+.lencana .lg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.lencana .lg > div { display: grid; justify-items: start; gap: 2px; padding: 10px; background: var(--field); border-radius: 4px 12px 4px 4px; opacity: .55; }
+.lencana .lg > div.buka { opacity: 1; background: var(--brand-soft); }
+.lencana i { display: grid; place-items: center; width: 22px; height: 22px; margin-bottom: 4px; border-radius: 4px 9px 4px 4px; border: 1.5px dashed var(--mut); }
+.lencana .buka i { border: 0; background: var(--brand); } .lencana i svg { width: 14px; height: 14px; fill: none; stroke: var(--on); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.lencana .lg b { font-size: 13px; } .lencana .lg small { font-size: 11px; line-height: 1.25; color: var(--mut); }
+#view.masuk .lencana .buka i { animation: popTitik .3s calc(.3s + var(--i) * 45ms) var(--spring) both; }
 </style>
 </head>
 <body>
@@ -1306,6 +1316,7 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
           <button data-a="new" data-k="masuk">${icon('Lain masuk')}Pemasukan</button>
           <button data-a="new" data-k="pindah">${icon('Pindah')}Transfer</button>
         </div>
+        ${kartuLencana()}
         ${ringkasanBulanLalu()}
         ${card('', `<div class="head"><h2>Terakhir dicatat</h2><button class="link" data-a="tab" data-t="Riwayat">Lihat semua</button></div>${last.map(x => txRow(x, true)).join('') || `<div class="empty-state">${emptySVG}<p>Belum ada transaksi. Tekan Catat pengeluaran untuk mulai.</p></div>`}`)}
         ${tempo.length ? card('', `<div class="head"><h2>Tagihan terdekat</h2><button class="link" data-a="rencana" data-r="Tagihan">Lihat semua</button></div>${tempo.map(x => { const d = need(x).days, t = dt(x.due); return `<div class="tempo"><time datetime="${x.due}"><span><b>${t.getDate()}</b>${t.toLocaleDateString('id-ID', { month: 'short' })}</span></time><span>${esc(x.nama)}<span class="mut" style="display:block">${rp(x.target)}</span></span><span class="pill ${d <= 0 ? 'bad' : d <= 3 ? 'warn' : ''}">${d < 0 ? 'Telat ' + -d + ' hari' : d === 0 ? 'Hari ini' : d + ' hari lagi'}</span></div>`; }).join('')}`) : ''}
@@ -1499,6 +1510,20 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
       const titik = Array.from({ length: 7 }, (_, i) => addDays(today(), i - 6)).map((d, i) => `<span class="${ada.has(d) ? 'on' : ''} ${d === today() ? 'kini' : ''}" style="--i:${i}"><i></i>${hr[dt(d).getDay()]}</span>`).join('');
       const ket = n === 0 ? 'Catat hari ini untuk mulai lagi.' : !ada.has(today()) ? 'Catat hari ini biar tetap jalan.' : n >= 7 ? 'Seminggu penuh lebih. Rapi banget.' : n >= 3 ? 'Mulai jadi kebiasaan.' : 'Awal yang bagus.';
       return `<section class="beruntun"><div><b>${n} hari</b><span>${n ? 'beruntun mencatat' : 'belum beruntun'}</span><small>${ket}</small></div><div class="titik7">${titik}</div></section>`;
+    }
+    // Pencapaian dihitung dari data yang ada, jadi tidak ada yang perlu disimpan.
+    function kartuLencana() {
+      const tx = S.tx.filter(x => x.g !== 'pindah'); if (!tx.length) return '';
+      const hari = new Set(tx.map(x => x.d)); let b = 0, d = hari.has(today()) ? today() : addDays(today(), -1), best = 0, run = 0;
+      [...hari].sort().forEach((x, i, a) => { run = i && addDays(a[i - 1], 1) === x ? run + 1 : 1; best = Math.max(best, run); });
+      const ym = today().slice(0, 7), masuk = sum(tx.filter(x => x.g === 'masuk' && x.d.startsWith(ym))), keluar = sum(tx.filter(isOut).filter(x => x.d.startsWith(ym)));
+      const L = [
+        ['Mulai', 'Catatan pertama', tx.length >= 1], ['Rutin', '7 hari beruntun', best >= 7], ['Tekun', '30 catatan', tx.length >= 30],
+        ['Hemat', 'Bulan ini surplus', masuk > 0 && keluar < masuk], ['Siaga', 'Dana darurat penuh', S.daruratTarget > 0 && S.darurat >= S.daruratTarget],
+        ['Tercapai', 'Satu goal penuh', S.pos.some(p => p.target > 0 && p.saved >= p.target)]
+      ];
+      const n = L.filter(x => x[2]).length;
+      return `<section class="lencana"><div class="lh"><b>Pencapaian</b><span>${n} dari ${L.length}</span></div><div class="lg">${L.map((x, i) => `<div class="${x[2] ? 'buka' : ''}" style="--i:${i}"><i>${x[2] ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</i><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div></section>`;
     }
     function draw() {
       WAL = S.wal;
