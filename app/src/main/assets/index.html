@@ -385,6 +385,11 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
 .flow.kum line { stroke: var(--rule); stroke-dasharray: 3 4; }
 #view.masuk .flow.kum .garis { stroke-dasharray: 1400; animation: gambar .7s .1s var(--halus) both; } @keyframes gambar { from { stroke-dashoffset: 1400; } }
 #view.masuk .flow.kum .luas { animation: muncul .4s .4s ease-out both; }
+
+.flow.kum .garis { stroke: url(#gk); } .flow.kum .luas { fill: url(#gk); opacity: .14; }
+.flow.kum .dot { stroke: var(--good); } .flow.kum .dot.akhir { fill: var(--good); stroke: var(--panel); }
+.flow.kum .dot.min { stroke: var(--bad); } .flow.kum .dot.akhir.min { fill: var(--bad); stroke: var(--panel); }
+.flow.kum .val.min { fill: var(--bad); }
 </style>
 </head>
 <body>
@@ -893,7 +898,7 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
       const sumbu = hari.map((d, i) => (n - 1 - i) % langkah === 0 ? `<text class="${i === n - 1 ? 'kini' : ''}" x="${X(i).toFixed(1)}" y="${top + tinggi + 28}">${dt(d).getDate()}</text>` : '').join('');
       const kalimat = 'Dalam ' + n + ' hari terakhir uangmu ' + (akhir < 0 ? 'berkurang ' : 'bertambah ') + rp(Math.abs(akhir)) + (ex >= 0 ? '. Puncaknya ' + rp(hi) + ' pada tanggal ' + dt(hari[ex]).getDate() : '') + '.';
       const rb = v => singkat(v).replace('+', '');
-      return `${seg}<p>${kalimat}</p><svg class="flow kum" viewBox="0 0 350 ${top + tinggi + 36}" role="img" aria-label="${kalimat}"><path class="luas" d="${area}"/><line x1="0" x2="350" y1="${nol.toFixed(1)}" y2="${nol.toFixed(1)}"/><path class="garis" d="${garis}"/>${ex >= 0 ? `<circle class="dot" cx="${X(ex).toFixed(1)}" cy="${Y(hi).toFixed(1)}" r="3.5"/>${lab(ex, rb(hi), true)}` : ''}<circle class="dot akhir" cx="${X(n - 1).toFixed(1)}" cy="${Y(akhir).toFixed(1)}" r="5"/>${lab(n - 1, (akhir < 0 ? '-' : '') + rb(Math.abs(akhir)), akhir >= 0)}${lo < 0 && iL !== n - 1 ? `<circle class="dot" cx="${X(iL).toFixed(1)}" cy="${Y(lo).toFixed(1)}" r="3.5"/>${lab(iL, '-' + rb(Math.abs(lo)), false)}` : ''}${sumbu}</svg><div class="legend"><span>Garis naik berarti uang bertambah, turun berarti berkurang. Dihitung dari nol di awal periode.</span></div>`;
+      return `${seg}<p>${kalimat}</p><svg class="flow kum" viewBox="0 0 350 ${top + tinggi + 36}" role="img" aria-label="${kalimat}"><defs><linearGradient id="gk" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${Y(hi).toFixed(1)}" y2="${Y(lo).toFixed(1)}"><stop offset="${(hi / span).toFixed(3)}" stop-color="var(--good)"/><stop offset="${(hi / span).toFixed(3)}" stop-color="var(--bad)"/></linearGradient></defs><path class="luas" d="${area}"/><line x1="0" x2="350" y1="${nol.toFixed(1)}" y2="${nol.toFixed(1)}"/><path class="garis" d="${garis}"/>${ex >= 0 ? `<circle class="dot ${hi < 0 ? 'min' : ''}" cx="${X(ex).toFixed(1)}" cy="${Y(hi).toFixed(1)}" r="3.5"/>${lab(ex, rb(hi), true)}` : ''}<circle class="dot akhir ${akhir < 0 ? 'min' : ''}" cx="${X(n - 1).toFixed(1)}" cy="${Y(akhir).toFixed(1)}" r="5"/>${lab(n - 1, (akhir < 0 ? '-' : '') + rb(Math.abs(akhir)), akhir >= 0)}${lo < 0 && iL !== n - 1 ? `<circle class="dot min" cx="${X(iL).toFixed(1)}" cy="${Y(lo).toFixed(1)}" r="3.5"/>${lab(iL, '-' + rb(Math.abs(lo)), false)}` : ''}${sumbu}</svg><div class="legend"><span>Garis naik berarti uang bertambah, turun berarti berkurang. Dihitung dari nol di awal periode.</span></div>`;
     }
     // Pertanyaan: bulan ini lebih hemat atau lebih boros dari bulan lalu?
     // Pertanyaan: hari mana yang paling boros di bulan yang dipilih?
