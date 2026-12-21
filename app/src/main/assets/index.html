@@ -368,31 +368,23 @@ nav .fab { box-shadow: 0 6px 16px rgb(29 63 191 / .28); }
 #msg { box-shadow: 0 8px 24px rgb(15 23 32 / .22); animation: turun .18s ease-out; } @keyframes turun { from { transform: translateY(-8px); opacity: 0; } }
 .sheet-box, .modal-content { box-shadow: 0 -8px 30px rgb(8 12 24 / .18); }
   
-/* Gerak: pegas, naik berurutan, tilt hero, pantul navbar. Semua mati saat 'kurangi gerak'. */
-:root { --spring: cubic-bezier(.34, 1.56, .64, 1); --halus: cubic-bezier(.16, 1, .3, 1); }
-#view { perspective: 900px; }
-#view.masuk > * { animation: naikMasuk .5s var(--halus) both; animation-delay: calc(var(--i, 0) * 50ms); }
-@keyframes naikMasuk { from { opacity: 0; translate: var(--dx, 0px) 14px; } }
-#view.masuk .bar i { transform-origin: left center; animation: isi .8s .2s var(--halus) both; } @keyframes isi { from { transform: scaleX(0); } }
-.hero { rotate: var(--rot, 0 0 0 0deg); transition: rotate .3s var(--halus); user-select: none; -webkit-user-select: none; touch-action: pan-y; }
-nav button.sel svg { animation: pantul .5s var(--spring); } @keyframes pantul { 0% { transform: translateY(5px) scale(.8); } 60% { transform: translateY(-3px) scale(1.12); } }
-nav button svg { transition: transform .2s var(--spring); } nav button:active svg { transform: scale(.82); }
-nav .fab { animation: denyut 3s ease-in-out infinite; } @keyframes denyut { 50% { box-shadow: 0 0 0 7px rgb(29 63 191 / .0), 0 6px 18px rgb(29 63 191 / .35); } 0%, 100% { box-shadow: 0 0 0 0 rgb(29 63 191 / .35); } }
-.kats button, .chips button, .opsi button, .card, .row { transition: transform .2s var(--spring), border-color .15s, background-color .15s, color .15s; }
-.kats button:active, .chips button:active, .opsi button:active { transform: scale(.94); }
-.kats button.sel, .chips button.sel, .opsi button.sel { animation: pop .38s var(--spring); } @keyframes pop { 0% { transform: scale(.92); } 60% { transform: scale(1.05); } }
-.hero .bar i { position: relative; overflow: hidden; }
-.hero .bar i::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .6) 50%, transparent 70%); translate: -100% 0; animation: kilau 3.4s 1.2s ease-in-out infinite; } @keyframes kilau { 60%, 100% { translate: 100% 0; } }
-:root[data-theme="dark"] nav button.fab { background: #AAB8D8 !important; color: #17191D !important; border: 0 !important; }
-:root[data-theme="dark"] nav .fab { animation-name: denyutGelap; } @keyframes denyutGelap { 50% { box-shadow: 0 0 0 7px rgb(170 184 216 / 0), 0 6px 18px rgb(170 184 216 / .25); } 0%, 100% { box-shadow: 0 0 0 0 rgb(170 184 216 / .3); } }
-@media (prefers-reduced-motion: reduce) { .hero { rotate: none; } nav .fab { animation: none; } }
+/* Gerak ringan: hanya transform dan opacity, tanpa animasi yang berjalan terus. */
+:root { --spring: cubic-bezier(.34, 1.56, .64, 1); --halus: cubic-bezier(.22, 1, .36, 1); }
+#view.masuk > * { animation: naikMasuk .3s var(--halus) both; animation-delay: calc(var(--i, 0) * 28ms); }
+@keyframes naikMasuk { from { opacity: 0; transform: translateY(10px); } }
+#view.masuk .bar i { transform-origin: left center; animation: isi .6s .1s var(--halus) both; } @keyframes isi { from { transform: scaleX(0); } }
+nav button.sel svg { animation: pantul .35s var(--spring); } @keyframes pantul { 0% { transform: translateY(4px) scale(.85); } }
+nav button svg { transition: transform .15s; } nav button:active svg { transform: scale(.85); }
+button.pri:active:not(:disabled) { filter: none; opacity: .88; }
+.kats button.sel, .chips button.sel, .opsi button.sel { animation: pop .25s var(--spring); } @keyframes pop { 0% { transform: scale(.94); } }
+.kats button, .chips button, .opsi button { transition: transform .12s, border-color .12s, background-color .12s, color .12s; }
 
 .flow.kum .garis { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; pathLength: 1; }
 .flow.kum .luas { fill: var(--brand); opacity: .12; stroke: none; }
 .flow.kum .dot { fill: var(--panel); stroke: var(--brand); stroke-width: 2.5; } .flow.kum .dot.akhir { fill: var(--brand); stroke: var(--panel); }
 .flow.kum line { stroke: var(--rule); stroke-dasharray: 3 4; }
-#view.masuk .flow.kum .garis { stroke-dasharray: 1400; animation: gambar 1s .25s var(--halus) both; } @keyframes gambar { from { stroke-dashoffset: 1400; } }
-#view.masuk .flow.kum .luas { animation: muncul .6s .6s ease-out both; }
+#view.masuk .flow.kum .garis { stroke-dasharray: 1400; animation: gambar .7s .1s var(--halus) both; } @keyframes gambar { from { stroke-dashoffset: 1400; } }
+#view.masuk .flow.kum .luas { animation: muncul .4s .4s ease-out both; }
 </style>
 </head>
 <body>
@@ -881,7 +873,7 @@ nav .fab { animation: denyut 3s ease-in-out infinite; } @keyframes denyut { 50% 
     }
     const tolak = (id, teks) => { tandaiSalah($(id)); return say(teks); };
     document.addEventListener('input', e => { const t = e.target.closest && (e.target.closest('.money') || e.target); if (t && t.classList) t.classList.remove('err'); });
-    function tutupSplash() { const s = $('splash'); if (!s) return; if (gerakKurang()) return s.remove(); setTimeout(() => s.classList.add('keluar'), 1500); setTimeout(() => s.remove(), 1900); }
+    function tutupSplash() { const s = $('splash'); if (!s) return; if (gerakKurang()) return s.remove(); setTimeout(() => s.classList.add('keluar'), 1150); setTimeout(() => s.remove(), 1500); }
     // Pertanyaan: sejak awal periode, uangku bertambah atau berkurang? Satu garis akumulatif (masuk dikurangi keluar).
     let rentang = 7;
     function arusHarian() {
@@ -1479,19 +1471,11 @@ nav .fab { animation: denyut 3s ease-in-out infinite; } @keyframes denyut { 50% 
       document.querySelectorAll('#view .hero > strong, #view .hero .trio b').forEach(el => {
         if (!/^-?Rp[\d.]+$/.test(el.textContent)) return;
         const neg = /^-/.test(el.textContent), v = Number(el.textContent.replace(/\D/g, '')); if (!v) return;
-        const t0 = performance.now(), dur = 700;
+        const t0 = performance.now(), dur = 450;
         const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = (neg ? '-' : '') + rp(Math.round(v * e)).replace(/^-/, ''); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
         requestAnimationFrame(step);
       });
     }
-    (function () {
-      const set = (e, on) => { const el = document.querySelector('.hero'); if (!el) return; if (!on) { el.style.setProperty('--rot', '0 0 0 0deg'); return; }
-        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5, m = Math.hypot(x, y) || 1;
-        el.style.setProperty('--rot', (-y / m).toFixed(2) + ' ' + (x / m).toFixed(2) + ' 0 ' + (Math.min(m, .7) * 12).toFixed(1) + 'deg'); };
-      document.addEventListener('pointerdown', e => { if (e.target.closest('.hero')) set(e, true); }, { passive: true });
-      document.addEventListener('pointermove', e => { if (e.buttons && e.target.closest && e.target.closest('.hero')) set(e, true); }, { passive: true });
-      ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, e => set(e, false), { passive: true }));
-    })();
     function draw() {
       WAL = S.wal;
       jalankanUlang();
@@ -1499,7 +1483,7 @@ nav .fab { animation: denyut 3s ease-in-out infinite; } @keyframes denyut { 50% 
       if (S.siap) save();
       const t = S.siap ? tab : 'Mulai', home = t === 'Beranda';
       $('view').innerHTML = V[t]();
-      if (t !== tabTampil || aturSub !== subTampil) { if (t !== tabTampil) scrollTo({ top: 0, behavior: 'instant' }); $('view').style.setProperty('--dx', (URUT_TAB.indexOf(t) >= URUT_TAB.indexOf(tabTampil) || !tabTampil ? 1 : -1) * 24 + 'px'); $('view').classList.remove('masuk'); void $('view').offsetWidth; $('view').classList.add('masuk'); hitungNaik(); }
+      if (t !== tabTampil || aturSub !== subTampil) { if (t !== tabTampil) scrollTo({ top: 0, behavior: 'instant' }); $('view').classList.remove('masuk'); void $('view').offsetWidth; $('view').classList.add('masuk'); hitungNaik(); }
       [...$('view').children].forEach((c, i) => c.style.setProperty('--i', Math.min(i, 8)));
       tabTampil = t; subTampil = aturSub;
       if (t === 'Catat') isiSaldo();
