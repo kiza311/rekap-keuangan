@@ -1609,7 +1609,7 @@ button.pri:active:not(:disabled) { filter: none; opacity: .88; }
       if (a === 'tesNotif') { window.Android.tesNotif(); return; }
 
       // Navigasi & Tab
-      if (a === 'tab') { tab = b.dataset.t; if (tab === 'Atur') aturSub = ''; if (tab === 'Riwayat') { fDari = fSampai = fKat = fWal = ''; } scrollTo(0, 0); }
+      if (a === 'tab') { if (tab !== b.dataset.t) getar(); tab = b.dataset.t; if (tab === 'Atur') aturSub = ''; if (tab === 'Riwayat') { fDari = fSampai = fKat = fWal = ''; } scrollTo(0, 0); }
       else if (a === 'rencana') { rencanaTab = b.dataset.r; tab = 'Rencana'; scrollTo(0, 0); }
       else if (a === 'obNext' || a === 'obSkip') {
         const lewati = a === 'obSkip';
